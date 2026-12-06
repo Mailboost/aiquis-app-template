@@ -10,6 +10,12 @@ const guides = [
   { text: 'Terraformと配備', link: '/guide/infrastructure' },
 ]
 
+const commonFeatures = [
+  { text: 'ユーザー・プロジェクト・組織管理', link: '/common/membership' },
+  { text: '権限管理', link: '/common/permissions' },
+  { text: '監査ログ', link: '/common/audit' },
+]
+
 export default defineConfig({
   lang: 'ja-JP',
   appearance: { initialValue: 'dark' },
@@ -23,6 +29,7 @@ export default defineConfig({
     nav: [
       { text: 'はじめに', link: '/' },
       { text: '開発ガイド', items: guides },
+      { text: '共通機能', items: commonFeatures },
       { text: 'リファレンス', items: [
         { text: '開発規約', link: '/reference/conventions' },
         { text: 'Skills', link: '/reference/skills' },
@@ -34,6 +41,7 @@ export default defineConfig({
         { text: '最初に読む', link: '/getting-started' },
       ] },
       { text: '開発ガイド', collapsed: false, items: guides },
+      { text: '共通機能', collapsed: false, items: commonFeatures },
       { text: 'リファレンス', collapsed: false, items: [
         { text: '開発規約', link: '/reference/conventions' },
         { text: 'Skills', link: '/reference/skills' },
