@@ -28,9 +28,19 @@ Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキ�
 | データベース | PostgreSQL |
 | 認証 | Aiquis IdP（OpenID Connect） |
 
-### 開発・インフラ
+### 開発環境
 
-npm workspacesで依存関係を管理し、OxlintとGitHub Actionsでコードをチェックします。ローカルのPostgreSQLはDocker Composeで起動し、AWS・AzureのインフラはTerraformで管理します。
+- **npm workspaces** で各アプリの依存関係と共通コマンドを管理します。
+- **Docker Compose** でローカル開発用のPostgreSQLを起動します。
+
+### Lint・CI
+
+- **Oxlint** でフロントエンドとバックエンドのコードを静的解析します。
+- **GitHub Actions** でPRごとにLint、型チェック、テスト、ビルドを実行します。
+
+### インフラ
+
+- **Terraform** でAWS・Azureのリソースを定義します。配備先に応じて `infra/aws/` または `infra/azure/` を使います。
 
 ## ディレクトリ構成
 
