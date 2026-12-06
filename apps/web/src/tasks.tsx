@@ -1,5 +1,23 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
+import { Table, pixel } from "@astryxdesign/core/Table";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import {
+  Building2,
+  Circle,
+  CircleCheck,
+  CircleDot,
+  Columns3,
+  GripVertical,
+  History,
+  ListTodo,
+  Plus,
+  Search,
+  Table2,
+} from "lucide-react";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, TaskForm } from "./dialog";
 import {
@@ -16,16 +34,41 @@ import {
 
 type View = "board" | "table" | "history";
 type Edit = { task?: Task; status: Status };
-const dots = {
-  TODO: "bg-stone-400",
-  DOING: "bg-amber-500",
-  DONE: "bg-emerald-600",
+const lanes = {
+  TODO: {
+    icon: Circle,
+    surface: "bg-slate-50",
+    ink: "text-slate-600",
+    badge: "bg-slate-200",
+  },
+  DOING: {
+    icon: CircleDot,
+    surface: "bg-indigo-50/65",
+    ink: "text-indigo-700",
+    badge: "bg-indigo-100",
+  },
+  DONE: {
+    icon: CircleCheck,
+    surface: "bg-emerald-50/60",
+    ink: "text-emerald-800",
+    badge: "bg-emerald-100",
+  },
 };
-const band = {
-  TODO: "border-t-stone-400",
-  DOING: "border-t-amber-500",
-  DONE: "border-t-emerald-600",
-};
+
+function StatusLabel({ status }: { status: Status }) {
+  const { icon: Mark, ink } = lanes[status];
+  return (
+    <span
+      className={
+        "inline-flex items-center gap-2 whitespace-nowrap font-semibold " + ink
+      }
+    >
+      <Mark size={16} aria-hidden="true" />
+      {labels[status]}
+    </span>
+  );
+}
+
 export function TaskBoard({
   project,
   view,
@@ -89,51 +132,72 @@ export function TaskBoard({
   const visible = rows.filter((t) =>
     t.title.toLowerCase().includes(filter.trim().toLowerCase()),
   );
-  const tabNames = { board: "ボード", table: "表", history: "更新履歴" };
+  const completed = rows.filter((t) => t.status === "DONE").length;
   return (
     <>
-      <div className="text-sm text-slate-500">{project.org.name}</div>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="break-words text-3xl font-semibold tracking-tight">
+      <div className="flex items-center gap-2 text-sm text-secondary">
+        <Building2 size={15} aria-hidden="true" />
+        {project.org.name}
+      </div>
+      <div className="mt-3 mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <h1 className="min-w-0 break-words text-3xl font-bold tracking-tight sm:text-4xl">
           {project.name}
         </h1>
-        {editor && (
-          <Button
-            variant="primary"
-            label="＋ タスクを追加"
-            onClick={() => open({ status: "TODO" })}
-          />
+        {tasks.data && (
+          <div className="w-full max-w-52">
+            <div className="mb-2 flex justify-between gap-4 text-xs text-secondary">
+              <span>完了したタスク</span>
+              <span className="font-mono tabular-nums text-primary">
+                {completed} / {rows.length}
+              </span>
+            </div>
+            <ProgressBar
+              label="タスクの完了率"
+              isLabelHidden
+              value={completed}
+              max={Math.max(1, rows.length)}
+            />
+          </div>
         )}
       </div>
-      <div className="my-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
-        <nav aria-label="表示形式" className="flex gap-1">
-          {(["board", "table", ...(editor ? ["history"] : [])] as View[]).map(
-            (v) => (
-              <button
-                key={v}
-                onClick={() => changeView(v)}
-                aria-current={v === view ? "page" : undefined}
-                className={
-                  "rounded-lg px-3 py-2 text-sm " +
-                  (v === view
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-600 hover:bg-stone-200")
-                }
-              >
-                {tabNames[v]}
-              </button>
-            ),
-          )}
-        </nav>
+      <TabList
+        value={view}
+        onChange={(next) => changeView(next as View)}
+        aria-label="表示形式"
+        hasDivider
+        size="lg"
+      >
+        <Tab value="board" label="ボード" icon={<Columns3 size={16} />} />
+        <Tab value="table" label="表" icon={<Table2 size={16} />} />
+        {editor && (
+          <Tab value="history" label="更新履歴" icon={<History size={16} />} />
+        )}
+      </TabList>
+      <div className="my-5 flex flex-wrap items-center justify-between gap-3">
         {view !== "history" && (
-          <input
-            type="search"
-            aria-label="タスクを検索"
-            placeholder="タスクを検索"
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
+          <div className="min-w-40 flex-1 sm:max-w-72">
+            <TextInput
+              type="search"
+              label="タスクを検索"
+              isLabelHidden
+              placeholder="タスクを検索"
+              startIcon={<Search size={15} />}
+              value={filter}
+              onChange={setFilter}
+              hasClear
+              width="100%"
+            />
+          </div>
+        )}
+        {editor && (
+          <div className="ml-auto">
+            <Button
+              variant="primary"
+              icon={<Plus size={16} />}
+              label="タスクを追加"
+              onClick={() => open({ status: "TODO" })}
+            />
+          </div>
         )}
       </div>
       {tasks.isPending ? (
@@ -174,36 +238,37 @@ export function TaskBoard({
           </ul>
         )
       ) : view === "table" ? (
-        <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-stone-100 text-slate-600">
-              <tr>
-                <th className="p-3">タスク名</th>
-                <th className="p-3">状態</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((t) => (
-                <tr key={t.id} className="border-t border-stone-200">
-                  <td className="p-3">
-                    <button
-                      className="text-left font-medium hover:underline"
-                      onClick={() => open({ task: t, status: t.status })}
-                    >
-                      {t.title}
-                    </button>
-                  </td>
-                  <td className="whitespace-nowrap p-3">{labels[t.status]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!visible.length && (
-            <p className="p-4">該当するタスクはありません。</p>
-          )}
+        <div className="overflow-hidden rounded-lg border border-border">
+          <Table<Task>
+            data={visible}
+            emptyState={<p className="p-4">該当するタスクはありません。</p>}
+            density="balanced"
+            hasHover
+            textOverflow="wrap"
+            columns={[
+              {
+                key: "title",
+                header: "タスク名",
+                renderCell: (t) => (
+                  <button
+                    className="break-words text-left font-semibold hover:underline"
+                    onClick={() => open({ task: t, status: t.status })}
+                  >
+                    {t.title}
+                  </button>
+                ),
+              },
+              {
+                key: "status",
+                header: "状態",
+                width: pixel(115),
+                renderCell: (t) => <StatusLabel status={t.status} />,
+              },
+            ]}
+          />
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid items-stretch gap-4 md:grid-cols-3">
           {states.map((status) => {
             const items = visible.filter((t) => t.status === status);
             return (
@@ -227,41 +292,78 @@ export function TaskBoard({
                     mutation.mutate({ task, patch: { status } });
                 }}
                 className={
-                  "min-h-44 rounded-xl border border-stone-200 border-t-4 bg-stone-100 p-3 lg:min-h-80 " +
-                  band[status]
+                  "min-w-0 rounded-xl border border-border p-3 sm:p-4 md:min-h-80 " +
+                  lanes[status].surface
                 }
               >
-                <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
-                  <span className={"h-2 w-2 rounded-full " + dots[status]} />
-                  {labels[status]}
-                  <span className="text-xs text-slate-500">{items.length}</span>
-                </h2>
-                {items.map((t) => (
-                  <button
-                    key={t.id}
-                    draggable={editor}
-                    onDragStart={(e) =>
-                      e.dataTransfer.setData("text/plain", t.id)
-                    }
-                    onClick={() => open({ task: t, status })}
-                    className="mb-2 block w-full rounded-lg border border-stone-200 bg-white p-4 text-left shadow-sm hover:border-teal-500"
-                  >
-                    <strong className="break-words text-sm">{t.title}</strong>
-                    {t.description && (
-                      <span className="mt-2 line-clamp-2 break-words text-xs text-slate-500">
-                        {t.description}
-                      </span>
-                    )}
-                  </button>
-                ))}
-                {editor && (
-                  <button
-                    className="w-full rounded-lg p-2 text-left text-sm text-slate-600 hover:bg-white"
-                    onClick={() => open({ status })}
-                  >
-                    ＋ 追加
-                  </button>
-                )}
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="flex items-center gap-2 text-sm">
+                    <StatusLabel status={status} />
+                    <span
+                      className={
+                        "rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums " +
+                        lanes[status].badge
+                      }
+                    >
+                      {items.length}
+                    </span>
+                  </h2>
+                  {editor && (
+                    <Button
+                      label={labels[status] + "にタスクを追加"}
+                      tooltip={labels[status] + "にタスクを追加"}
+                      variant="ghost"
+                      size="sm"
+                      icon={<Plus size={15} />}
+                      isIconOnly
+                      onClick={() => open({ status })}
+                    />
+                  )}
+                </div>
+                <div className="grid gap-2.5">
+                  {items.map((t) => (
+                    <ClickableCard
+                      key={t.id}
+                      label={t.title}
+                      draggable={editor}
+                      onDragStart={(e) =>
+                        e.dataTransfer.setData("text/plain", t.id)
+                      }
+                      onClick={() => open({ task: t, status })}
+                      padding={4}
+                      elevation="low"
+                    >
+                      <div className="mb-3 flex items-center gap-1.5 text-xs text-secondary">
+                        <ListTodo size={14} aria-hidden="true" />
+                        <span title={t.id} className="font-mono">
+                          #{t.id.slice(-6)}
+                        </span>
+                        {editor && (
+                          <GripVertical
+                            size={15}
+                            aria-hidden="true"
+                            className="ml-auto text-neutral-400"
+                          />
+                        )}
+                      </div>
+                      <strong className="block break-words text-[15px] leading-relaxed font-semibold">
+                        {t.title}
+                      </strong>
+                      {t.description && (
+                        <p className="mt-1.5 line-clamp-2 break-words text-sm text-secondary">
+                          {t.description}
+                        </p>
+                      )}
+                    </ClickableCard>
+                  ))}
+                  {!items.length && (
+                    <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-secondary">
+                      {filter.trim()
+                        ? "該当するタスクはありません"
+                        : "タスクはありません"}
+                    </p>
+                  )}
+                </div>
               </section>
             );
           })}

@@ -13,6 +13,10 @@ import {
   createRoute,
   RouterProvider,
 } from "@tanstack/react-router";
+import { Theme } from "@astryxdesign/core/theme";
+import { neutralTheme } from "@astryxdesign/theme-neutral/built";
+import { Selector } from "@astryxdesign/core/Selector";
+import { ArrowRight, Columns3, Folder, LogOut, Plus } from "lucide-react";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ApiError, request, type Project } from "./client";
@@ -44,6 +48,18 @@ const route = createRoute({
   component: App,
 });
 const router = createRouter({ routeTree: root.addChildren([route]) });
+function Wordmark() {
+  return (
+    <div className="flex items-center gap-3 whitespace-nowrap">
+      <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-white">
+        <Columns3 size={17} strokeWidth={2.5} aria-hidden="true" />
+      </span>
+      <span className="text-xl font-bold tracking-tight">AIQUIS</span>
+      <span aria-hidden="true" className="h-4 w-px bg-neutral-300" />
+      <span className="text-base text-secondary">Projects</span>
+    </div>
+  );
+}
 function App() {
   const session = useQuery({
     queryKey: ["session"],
@@ -67,27 +83,31 @@ function App() {
     );
   if (!session.data.userId)
     return (
-      <main className="grid min-h-screen place-items-center bg-teal-950 p-6">
-        <section className="w-full max-w-md rounded-3xl bg-stone-50 p-9">
-          <p className="text-sm font-semibold text-teal-700">AIQUIS Projects</p>
-          <h1 className="my-5 text-3xl font-semibold">
+      <main className="grid min-h-dvh place-items-center bg-neutral-100 p-5">
+        <section className="w-full max-w-md rounded-2xl border border-border bg-card p-7 shadow-sm sm:p-10">
+          <Wordmark />
+          <h1 className="mt-12 mb-6 text-2xl font-semibold tracking-tight">
             ワークスペースにログイン
           </h1>
-          <a
-            className="block rounded-xl bg-teal-800 p-3 text-center text-white"
-            href="/api/auth/login"
-          >
-            AIQUIS IdPでログイン
-          </a>
-          {session.data.demo && (
-            <div className="mt-3">
+          <div className="grid gap-3">
+            <Button
+              variant="primary"
+              size="lg"
+              width="100%"
+              href="/api/auth/login"
+              label="AIQUIS IdPでログイン"
+              endContent={<ArrowRight size={16} />}
+            />
+            {session.data.demo && (
               <Button
                 label="ローカルデモを開く"
+                size="lg"
+                width="100%"
                 isDisabled={auth.isPending}
                 onClick={() => auth.mutate("demo")}
               />
-            </div>
-          )}
+            )}
+          </div>
           {auth.error && <p role="alert">{auth.error.message}</p>}
         </section>
       </main>
@@ -137,74 +157,69 @@ function Workspace({
     },
   });
   return (
-    <div className="min-h-screen bg-stone-50 text-slate-900">
-      <header className="flex h-16 items-center justify-between border-b border-teal-800 bg-teal-950 px-5 text-white sm:px-9">
-        <span className="text-lg font-bold tracking-tight">
-          AIQUIS <span className="font-normal text-teal-200">/ Projects</span>
-        </span>
-        <button
-          onClick={logout}
-          className="text-sm text-teal-100 hover:underline"
-        >
-          ログアウト
-        </button>
-      </header>
-      {authError && <p role="alert">{authError}</p>}
-      <div className="mx-auto grid max-w-[1700px] md:grid-cols-[235px_minmax(0,1fr)]">
-        <aside className="border-b border-stone-200 p-5 md:min-h-[calc(100vh-4rem)] md:border-r md:bg-white">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-600">
-              プロジェクト
-            </h2>
+    <div className="min-h-dvh bg-white text-primary">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:px-8 xl:px-12">
+          <Wordmark />
+          <div className="order-last flex w-full min-w-0 items-center gap-2 border-t border-border pt-3 sm:order-none sm:w-auto sm:max-w-md sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
             {project && (
-              <button
-                aria-label="プロジェクトを作成"
-                className="rounded px-2 text-xl hover:bg-teal-50"
-                onClick={() => {
-                  create.reset();
-                  setAdding(true);
-                }}
-              >
-                ＋
-              </button>
+              <>
+                <div className="min-w-0 flex-1 sm:w-64">
+                  <Selector
+                    label="プロジェクトを選択"
+                    isLabelHidden
+                    width="100%"
+                    startIcon={<Folder size={15} />}
+                    value={project.id}
+                    options={(list.data ?? []).map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                    }))}
+                    onChange={(id) => select(id)}
+                  />
+                </div>
+                <Button
+                  label="プロジェクトを作成"
+                  tooltip="プロジェクトを作成"
+                  variant="ghost"
+                  isIconOnly
+                  icon={<Plus size={16} />}
+                  onClick={() => {
+                    create.reset();
+                    setAdding(true);
+                  }}
+                />
+              </>
             )}
           </div>
-          <nav aria-label="プロジェクト">
-            {list.data?.map((p) => (
-              <button
-                key={p.id}
-                aria-current={p.id === project?.id ? "page" : undefined}
-                onClick={() => select(p.id)}
-                className={
-                  "mb-1 block w-full break-words rounded-lg px-3 py-2 text-left text-sm " +
-                  (p.id === project?.id
-                    ? "bg-teal-100 font-semibold text-teal-950"
-                    : "hover:bg-stone-100")
-                }
-              >
-                {p.name}
-              </button>
-            ))}
-          </nav>
-        </aside>
-        <main className="min-w-0 p-5 lg:p-9">
-          {list.isPending ? (
-            <p>読み込み中…</p>
-          ) : list.error ? (
-            <p role="alert">{list.error.message}</p>
-          ) : project ? (
-            <TaskBoard
-              key={project.id}
-              project={project}
-              view={search.view}
-              changeView={(v) => select(project.id, v)}
-              userId={userId}
+          <div className="ml-auto">
+            <Button
+              label="ログアウト"
+              icon={<LogOut size={15} />}
+              variant="ghost"
+              onClick={logout}
             />
-          ) : (
-            <p>参加しているプロジェクトはありません。</p>
-          )}
-        </main>
-      </div>
+          </div>
+        </div>
+      </header>
+      {authError && <p role="alert">{authError}</p>}
+      <main className="mx-auto max-w-[1600px] px-5 pt-8 pb-12 sm:px-8 sm:pt-12 xl:px-12">
+        {list.isPending ? (
+          <p>読み込み中…</p>
+        ) : list.error ? (
+          <p role="alert">{list.error.message}</p>
+        ) : project ? (
+          <TaskBoard
+            key={project.id}
+            project={project}
+            view={search.view}
+            changeView={(v) => select(project.id, v)}
+            userId={userId}
+          />
+        ) : (
+          <p>参加しているプロジェクトはありません。</p>
+        )}
+      </main>
       {adding && (
         <Dialog title="プロジェクトを作成" onClose={() => setAdding(false)}>
           <form
@@ -230,7 +245,9 @@ function Workspace({
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <QueryClientProvider client={cache}>
-    <RouterProvider router={router} />
-  </QueryClientProvider>,
+  <Theme theme={neutralTheme} mode="light">
+    <QueryClientProvider client={cache}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </Theme>,
 );

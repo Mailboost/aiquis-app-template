@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { X } from "lucide-react";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { states, labels, type Status, type Draft } from "./client";
 
@@ -27,9 +29,13 @@ export function Dialog({
     >
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-xl font-bold">{title}</h2>
-        <button aria-label="閉じる" onClick={onClose} className="px-2 text-2xl">
-          ×
-        </button>
+        <Button
+          label="閉じる"
+          variant="ghost"
+          isIconOnly
+          icon={<X size={16} />}
+          onClick={onClose}
+        />
       </div>
       {children}
     </dialog>
@@ -63,17 +69,14 @@ export function TaskForm({
         value={draft.title}
         onChange={(title) => setDraft({ ...draft, title })}
       />
-      <label className="grid gap-1 text-sm font-medium">
-        説明
-        <textarea
-          rows={4}
-          maxLength={4000}
-          disabled={readOnly}
-          className="rounded-lg border border-slate-300 p-3"
-          value={draft.description}
-          onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-        />
-      </label>
+      <TextArea
+        label="説明"
+        rows={4}
+        htmlMaxLength={4000}
+        isReadOnly={readOnly}
+        value={draft.description}
+        onChange={(description) => setDraft({ ...draft, description })}
+      />
       <label className="grid gap-1 text-sm font-medium">
         状態
         <select
