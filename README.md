@@ -6,7 +6,9 @@ Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキ�
 
 ## 開発ドキュメント
 
-[ガイドの目次](docs/index.md)から、[機能追加の設計例](docs/guide/feature.md)、[認証・認可](docs/guide/auth.md)、[開発規約](docs/reference/conventions.md)を参照できます。検索付きサイトをローカルで開く手順は[最初に読む](docs/getting-started.md)にあります。
+[GitHub Pagesで開発ガイドを読む](https://mailboost.github.io/aiquis-app-template/)
+
+[リポジトリ内の目次](docs/index.md)から、[機能追加の設計例](docs/guide/feature.md)、[認証・認可](docs/guide/auth.md)、[開発規約](docs/reference/conventions.md)を参照できます。検索付きサイトをローカルで開く手順は[最初に読む](docs/getting-started.md)にあります。
 
 ## 技術スタック
 

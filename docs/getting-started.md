@@ -2,7 +2,7 @@
 
 ## ドキュメントを開く
 
-GitHubでは各Markdownをそのまま読めます。検索とサイドバーを使う場合は、リポジトリ直下から以下を実行し、ターミナルに表示されるローカルURLを開きます。
+[GitHub Pagesの開発ガイド](https://mailboost.github.io/aiquis-app-template/)では、検索とサイドバーを使えます。手元で記事を編集してプレビューする場合は、リポジトリ直下から以下を実行し、ターミナルに表示されるローカルURLを開きます。
 
 ```sh
 npm --prefix docs ci
