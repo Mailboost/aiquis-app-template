@@ -81,6 +81,10 @@ aiquis-app-template/
 │       │   ├── staging/
 │       │   └── production/
 │       └── modules/
+├── .agents/skills/                  # 派生アプリに引き継ぐCodexスキル
+│   ├── aiquis-web/
+│   ├── aiquis-api/
+│   └── aiquis-terraform/
 ├── .github/workflows/               # アプリCI・Terraformの検証と適用
 ├── .env.example                     # 環境変数の設定例
 ├── .node-version                    # 開発・CIのNode.jsバージョン
@@ -92,6 +96,16 @@ aiquis-app-template/
 ```
 
 Webは同一オリジンの `/api` を呼び、ローカル開発時はViteからHonoに転送します。
+
+## Skills
+
+対象の作業に応じてCodexがスキルを選びます。明示する場合は、依頼文に次の名前を含めます。
+
+| スキル | 依頼例 |
+| --- | --- |
+| [$aiquis-web](.agents/skills/aiquis-web/SKILL.md) | 項目一覧に登録フォームを追加し、保存後に一覧を更新して |
+| [$aiquis-api](.agents/skills/aiquis-api/SKILL.md) | ログイン中の利用者の項目だけを返すAPIを追加して |
+| [$aiquis-terraform](.agents/skills/aiquis-terraform/SKILL.md) | Azureのstaging向けTerraform変更を検証して |
 
 ## 初版のサンプル
 
