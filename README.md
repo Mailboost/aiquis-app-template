@@ -1,8 +1,23 @@
 # aiquis-app-template
 
-Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキットです。1つのリポジトリでWeb画面とAPIを開発し、アプリごとにAWSまたはAzureを選んで配備する構成を目指します。
+Aiquisの認証基盤を使う、プロジェクト別TODOアプリのスターターキットです。タスク名・説明・状態を編集し、同じタスクをカンバンボードと表で切り替えます。編集者はタスクの作成・変更・削除と更新履歴の閲覧、閲覧者はタスクの参照ができます。
 
-**現在は設計段階です。** 以下は初版の実装方針です。動作確認済みの起動・テスト・デプロイ手順は、各機能の実装と合わせて追加します。
+![プロジェクト別TODOボード](docs/public/images/todo-board.png)
+
+## ローカルで試す
+
+Node.js 24、npm、Docker Composeを用意し、リポジトリのルートから実行します。
+
+```sh
+cp .env.example .env
+npm ci
+docker compose up -d --wait db
+npm run db:generate
+npm run db:deploy
+npm run dev:demo
+```
+
+`http://127.0.0.1:5173` で「ローカルデモを開く」を選ぶとサンプルタスクが表示されます。デモはループバック環境専用で、同じローカルDB内でひとつのデモユーザーを共有します。Aiquis IdPでログインする場合は下記の認証設定を用意して `npm run dev` で起動します。
 
 ## 開発ドキュメント
 
@@ -60,7 +75,7 @@ Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキ�
 
 ## ディレクトリ構成
 
-以下は実装時の構成案です。`apps/worker/` は非同期処理や定期ジョブが必要になった時点で追加します。
+Web・API・CIは実装済みです。Terraformは設計段階です。`apps/worker/` は非同期処理や定期ジョブが必要になった時点で追加します。
 
 ```text
 aiquis-app-template/
@@ -68,8 +83,9 @@ aiquis-app-template/
 ├── apps/
 │   ├── web/                         # フロントエンド
 │   │   ├── src/
-│   │   │   ├── routes/              # TanStack Routerの画面ルート
-│   │   │   ├── components/          # Astryxを使うUI部品
+│   │   │   ├── tasks.tsx            # ボード・表・履歴
+│   │   │   ├── dialog.tsx           # タスク編集フォーム
+│   │   │   ├── client.ts            # API呼び出し・表示型
 │   │   │   ├── main.tsx             # Reactのエントリーポイント
 │   │   │   └── styles.css           # Tailwind CSS・Astryxのテーマ
 │   │   ├── index.html
@@ -126,9 +142,9 @@ Webは同一オリジンの `/api` を呼び、ローカル開発時はViteか�
 | [$aiquis-api](.agents/skills/aiquis-api/SKILL.md) | ログイン中の利用者の項目だけを返すAPIを追加して |
 | [$aiquis-terraform](.agents/skills/aiquis-terraform/SKILL.md) | Azureのstaging向けTerraform変更を検証して |
 
-## 初版のサンプル
+## TODOアプリ
 
-ログインした利用者が項目を登録し、自分の一覧を再表示できる画面を用意します。フォームから送った値をHonoで受け取り、Zodで検証し、Prisma経由でPostgreSQLに保存します。利用者はAPI側でセッションから特定します。
+初回ログイン時に個人用組織とプロジェクトが作成されます。「＋」でプロジェクトを追加し、タスクのタイトル・説明・状態を登録します。状態はドラッグまたは編集フォームで変更できます。検索はボードと表の両方で利用できます。データはPostgreSQLに保存します。
 
 ## Aiquis IdPとの連携
 
@@ -138,12 +154,14 @@ Webは同一オリジンの `/api` を呼び、ローカル開発時はViteか�
 2. IdPのIssuer URL、クライアントID、クライアントシークレットをAPIに設定します。シークレットはサーバー側で保管します。
 3. APIはAuthorization Code + PKCE（S256）でログインを完了し、保護対象のリクエストごとにセッションを確認します。利用者はIssuerと `sub` の組み合わせで識別します。
 
+接続先となるIdPに `${APP_ORIGIN}/api/auth/callback` を登録し、`.env` に `OIDC_ISSUER`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET` と32文字以上のランダムな `SESSION_SECRET` を設定します。ローカルのHTTP Issuerは開発時のループバック接続だけに使用できます。アプリのセッション有効期間は1時間です。
+
 ## 開発とCI
 
-ローカルのPostgreSQLはDocker Composeで起動する方針です。Node.jsのバージョン、環境変数の例、マイグレーション手順をリポジトリに含めます。アプリのPRではGitHub Actionsで依存関係を復元し、Oxlint、TypeScriptの型チェック、テスト、ビルドを実行します。
+マイグレーション済みのテスト用PostgreSQLを `DATABASE_URL` に設定し、`npm run lint`、`npm run typecheck`、`npm test`、`npm run build` を実行します。GitHub Actionsでも同じチェックを実行します。`npm start` はビルド済みのWebとAPIを同一オリジンで配信します（既定は127.0.0.1:3100）。本番ではHTTPSの `APP_ORIGIN`、`NODE_ENV=production`、IdP設定を指定します。
 
 ## AWS・Azureへの配備
 
-両クラウドのTerraform定義を同梱します。同じWebビルド成果物とAPIコンテナイメージを使い、配備先に応じて `infra/aws/` または `infra/azure/` を選びます。
+Terraformは今後の実装範囲です。両クラウドの定義を同梱する設計です。同じWebビルド成果物とAPIコンテナイメージを使い、配備先に応じて `infra/aws/` または `infra/azure/` を選びます。
 
 各クラウドの定義はWeb配信、APIの実行環境、DB接続、実行権限、シークレット参照、ログを扱います。Terraformのstateは派生アプリ・クラウド・環境ごとに分けます。CIでは両クラウドの定義を検証し、環境にアクセスする `plan` と `apply` は対象を明示して実行します。本番の `apply` は承認後に実行する方針です。

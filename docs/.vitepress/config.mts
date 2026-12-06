@@ -14,6 +14,7 @@ const commonFeatures = [
   { text: 'ユーザー・プロジェクト・組織管理', link: '/common/membership' },
   { text: '権限管理', link: '/common/permissions' },
   { text: '監査ログ', link: '/common/audit' },
+  { text: 'AI Gateway（設計案）', link: '/common/ai-gateway' },
 ]
 
 export default defineConfig({
