@@ -25,7 +25,7 @@ export function Dialog({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[90dvh] w-[min(94vw,640px)] overflow-y-auto rounded-2xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-900/40"
+      className="m-auto max-h-[90dvh] w-[min(94vw,640px)] overflow-y-auto rounded-2xl border border-border bg-card p-6 text-primary shadow-xl backdrop:bg-slate-900/40"
     >
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-xl font-bold">{title}</h2>

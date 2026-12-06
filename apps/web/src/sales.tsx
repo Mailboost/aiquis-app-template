@@ -3,13 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Table } from "@astryxdesign/core/Table";
-import {
-  Building2,
-  Plus,
-  ReceiptText,
-  ChevronRight,
-  Search,
-} from "lucide-react";
+import { Plus, ReceiptText } from "lucide-react";
 import { Dialog } from "./dialog";
 import { OrderForm } from "./order-form";
 import {
@@ -52,8 +46,8 @@ function Status({ order }: { order: Order }) {
       className={
         "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold " +
         (confirmed
-          ? "bg-emerald-50 text-emerald-800"
-          : "bg-amber-50 text-amber-800")
+          ? "bg-emerald-950 text-emerald-300"
+          : "bg-amber-950 text-amber-300")
       }
     >
       <span className="size-1.5 rounded-full bg-current" />
@@ -127,11 +121,13 @@ function MasterForm({
 export function SalesWorkspace({
   project,
   view,
+  filter,
   changeView,
   userId,
 }: {
   project: Project;
   view: View;
+  filter: string;
   changeView: (v: View) => void;
   userId: string;
 }) {
@@ -147,8 +143,7 @@ export function SalesWorkspace({
     queryFn: () => request<SalesEvent[]>(path + "/history"),
     enabled: view === "history" && editor,
   });
-  const [modal, setModal] = useState<Modal | null>(null),
-    [filter, setFilter] = useState("");
+  const [modal, setModal] = useState<Modal | null>(null);
   const write = useMutation({
     mutationFn: ({ endpoint, method, body }: Operation) =>
       request(path + endpoint, method, body),
@@ -188,12 +183,6 @@ export function SalesWorkspace({
   );
   return (
     <>
-      <div className="mb-3 flex items-center gap-2 text-sm text-secondary">
-        <Building2 size={15} />
-        {project.org.name}
-        <ChevronRight size={13} />
-        {project.name}
-      </div>
       <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
         {editor && view !== "history" && (
@@ -217,7 +206,7 @@ export function SalesWorkspace({
       </header>
       {view === "orders" && (
         <>
-          <div className="mb-7 grid grid-cols-2 divide-x divide-neutral-200 rounded-xl border border-border bg-neutral-50 py-4 sm:grid-cols-3">
+          <div className="mb-7 grid grid-cols-2 divide-x divide-zinc-800 rounded-xl border border-border bg-[#191a1c] py-4 sm:grid-cols-3">
             {[
               ["下書き", String(data.orders.length - confirmed.length) + " 件"],
               ["確定済み", String(confirmed.length) + " 件"],
@@ -256,21 +245,6 @@ export function SalesWorkspace({
           )}
         </>
       )}
-      {view !== "history" && (
-        <div className="mb-4 max-w-sm">
-          <TextInput
-            label={title + "を検索"}
-            isLabelHidden
-            placeholder={title + "を検索"}
-            type="search"
-            startIcon={<Search size={15} />}
-            value={filter}
-            onChange={setFilter}
-            width="100%"
-            hasClear
-          />
-        </div>
-      )}
       {view === "orders" && (
         <div className="overflow-x-auto rounded-lg border border-border">
           <div className="min-w-[510px]">
@@ -286,7 +260,7 @@ export function SalesWorkspace({
                   header: "受注番号",
                   renderCell: (o) => (
                     <button
-                      className="inline-flex items-center gap-2 font-semibold text-indigo-700 hover:underline"
+                      className="inline-flex items-center gap-2 font-semibold text-violet-300 hover:underline"
                       onClick={() => open({ kind: "detail", order: o })}
                     >
                       <ReceiptText size={14} />
@@ -426,7 +400,7 @@ export function SalesWorkspace({
                 <strong>{selected.customerName}</strong>
                 <Status order={selected} />
               </div>
-              <ul className="divide-y divide-neutral-200 border-y border-border">
+              <ul className="divide-y divide-zinc-800 border-y border-border">
                 {selected.lines.map((l) => (
                   <li
                     key={l.id}
@@ -488,7 +462,7 @@ export function SalesWorkspace({
             </>
           )}
           {write.error && (
-            <p className="mt-4 text-sm text-red-700" role="alert">
+            <p className="mt-4 text-sm text-red-300" role="alert">
               {write.error.message}
             </p>
           )}

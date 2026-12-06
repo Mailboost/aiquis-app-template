@@ -8,7 +8,7 @@ export type OrderDraft = {
   lines: { productId: string; quantity: number }[];
 };
 const field =
-  "w-full min-w-0 rounded-md border border-border bg-white px-3 py-2 text-sm";
+  "w-full min-w-0 rounded-md border border-border bg-card px-3 py-2 text-sm";
 export function OrderForm({
   sales,
   order,
@@ -141,7 +141,7 @@ export function OrderForm({
           </fieldset>
         ))}
         {duplicate && (
-          <p role="alert" className="text-red-700">
+          <p role="alert" className="text-red-300">
             同じ商品は1行にまとめてください。
           </p>
         )}
