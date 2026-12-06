@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
 import { defineConfig } from 'vitepress'
 
 const guides = [
@@ -20,10 +18,6 @@ const commonFeatures = [
 export default defineConfig({
   lang: 'ja-JP',
   appearance: { initialValue: 'dark' },
-  async transformPageData(page, { siteConfig }) {
-    const source = await readFile(resolve(siteConfig.srcDir, page.relativePath), 'utf8')
-    return { frontmatter: { ...page.frontmatter, markdownSource: source } }
-  },
   title: 'Aiquis 開発ガイド',
   description: 'Aiquisスターターキットの設計・開発規約・実装ガイド',
   themeConfig: {
