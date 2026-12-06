@@ -4,6 +4,10 @@ Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキ�
 
 **現在は設計段階です。** 以下は初版の実装方針です。動作確認済みの起動・テスト・デプロイ手順は、各機能の実装と合わせて追加します。
 
+## 開発ドキュメント
+
+[ガイドの目次](docs/index.md)から、[機能追加の設計例](docs/guide/feature.md)、[認証・認可](docs/guide/auth.md)、[開発規約](docs/reference/conventions.md)を参照できます。検索付きサイトをローカルで開く手順は[最初に読む](docs/getting-started.md)にあります。
+
 ## 技術スタック
 
 ### フロントエンド（`apps/web`）
@@ -58,6 +62,7 @@ Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキ�
 
 ```text
 aiquis-app-template/
+├── docs/                            # 開発ガイド・リファレンス（VitePress）
 ├── apps/
 │   ├── web/                         # フロントエンド
 │   │   ├── src/
