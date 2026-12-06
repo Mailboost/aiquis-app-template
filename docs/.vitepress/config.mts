@@ -18,8 +18,8 @@ const commonFeatures = [
 export default defineConfig({
   lang: 'ja-JP',
   appearance: { initialValue: 'dark' },
-  title: 'Aiquis 開発ガイド',
-  description: 'Aiquisスターターキットの設計・開発規約・実装ガイド',
+  title: 'AIQUIS 開発ガイド',
+  description: 'AIQUISスターターキットの設計・開発規約・実装ガイド',
   themeConfig: {
     nav: [
       { text: 'はじめに', link: '/' },

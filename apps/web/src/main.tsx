@@ -69,7 +69,7 @@ function App() {
     return (
       <main className="grid min-h-screen place-items-center bg-teal-950 p-6">
         <section className="w-full max-w-md rounded-3xl bg-stone-50 p-9">
-          <p className="text-sm font-semibold text-teal-700">Aiquis Projects</p>
+          <p className="text-sm font-semibold text-teal-700">AIQUIS Projects</p>
           <h1 className="my-5 text-3xl font-semibold">
             ワークスペースにログイン
           </h1>
@@ -77,7 +77,7 @@ function App() {
             className="block rounded-xl bg-teal-800 p-3 text-center text-white"
             href="/api/auth/login"
           >
-            Aiquis IdPでログイン
+            AIQUIS IdPでログイン
           </a>
           {session.data.demo && (
             <div className="mt-3">
@@ -140,7 +140,7 @@ function Workspace({
     <div className="min-h-screen bg-stone-50 text-slate-900">
       <header className="flex h-16 items-center justify-between border-b border-teal-800 bg-teal-950 px-5 text-white sm:px-9">
         <span className="text-lg font-bold tracking-tight">
-          Aiquis <span className="font-normal text-teal-200">/ Projects</span>
+          AIQUIS <span className="font-normal text-teal-200">/ Projects</span>
         </span>
         <button
           onClick={logout}

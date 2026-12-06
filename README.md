@@ -1,6 +1,6 @@
 # aiquis-app-template
 
-Aiquisの認証基盤を使う、プロジェクト別TODOアプリのスターターキットです。タスク名・説明・状態を編集し、同じタスクをカンバンボードと表で切り替えます。編集者はタスクの作成・変更・削除と更新履歴の閲覧、閲覧者はタスクの参照ができます。
+AIQUISの認証基盤を使う、プロジェクト別TODOアプリのスターターキットです。タスク名・説明・状態を編集し、同じタスクをカンバンボードと表で切り替えます。編集者はタスクの作成・変更・削除と更新履歴の閲覧、閲覧者はタスクの参照ができます。
 
 ![プロジェクト別TODOボード](docs/public/images/todo-board.png)
 
@@ -17,7 +17,7 @@ npm run db:deploy
 npm run dev:demo
 ```
 
-`http://127.0.0.1:5173` で「ローカルデモを開く」を選ぶとサンプルタスクが表示されます。デモはループバック環境専用で、同じローカルDB内でひとつのデモユーザーを共有します。Aiquis IdPでログインする場合は下記の認証設定を用意して `npm run dev` で起動します。
+`http://127.0.0.1:5173` で「ローカルデモを開く」を選ぶとサンプルタスクが表示されます。デモはループバック環境専用で、同じローカルDB内でひとつのデモユーザーを共有します。AIQUIS IdPでログインする場合は下記の認証設定を用意して `npm run dev` で起動します。
 
 ## 開発ドキュメント
 
@@ -49,7 +49,7 @@ npm run dev:demo
 | リクエストの入力検証 | Zod |
 | ORM・マイグレーション | Prisma |
 | データベース | PostgreSQL |
-| 認証 | Aiquis IdP（OpenID Connect） |
+| 認証 | AIQUIS IdP（OpenID Connect） |
 
 ### 開発環境
 
@@ -97,7 +97,7 @@ aiquis-app-template/
 │   │   │   ├── presentation/        # Honoルート・ZodによるHTTP入力検証
 │   │   │   ├── application/         # ユースケース
 │   │   │   ├── domain/              # 業務ルール
-│   │   │   ├── infrastructure/      # Prisma・Aiquis IdPとの通信
+│   │   │   ├── infrastructure/      # Prisma・AIQUIS IdPとの通信
 │   │   │   └── index.ts             # APIのエントリーポイント
 │   │   ├── prisma/
 │   │   │   ├── schema.prisma
@@ -146,7 +146,7 @@ Webは同一オリジンの `/api` を呼び、ローカル開発時はViteか�
 
 初回ログイン時に個人用組織とプロジェクトが作成されます。「＋」でプロジェクトを追加し、タスクのタイトル・説明・状態を登録します。状態はドラッグまたは編集フォームで変更できます。検索はボードと表の両方で利用できます。データはPostgreSQLに保存します。
 
-## Aiquis IdPとの連携
+## AIQUIS IdPとの連携
 
 認証には [Mailboost/aiquis-idp](https://github.com/Mailboost/aiquis-idp#readme) のOpenID Connectを使います。派生アプリを作るときは、環境ごとに次の設定が必要です。
 

@@ -1,6 +1,6 @@
 ---
 name: aiquis-terraform
-description: Aiquis派生アプリのAWS・Azure向けTerraform定義、環境別state、インフラ用GitHub Actionsを作成・変更・検証するときに使う。
+description: AIQUIS派生アプリのAWS・Azure向けTerraform定義、環境別state、インフラ用GitHub Actionsを作成・変更・検証するときに使う。
 ---
 
 # Terraformの変更を検証する

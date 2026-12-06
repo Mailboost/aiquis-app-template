@@ -1,6 +1,6 @@
 ---
 name: aiquis-api
-description: Aiquis派生アプリのHono API、Zod入力検証、Prismaによるデータ操作、aiquis-idpとのログイン連携を実装するときに使う。
+description: AIQUIS派生アプリのHono API、Zod入力検証、Prismaによるデータ操作、aiquis-idpとのログイン連携を実装するときに使う。
 ---
 
 # APIと認証を変更する

@@ -1,6 +1,6 @@
 # ログインと認可
 
-AiquisアプリはOpenID Connectのクライアントです。認証を担当する既存リポジトリは [Mailboost/aiquis-idp](https://github.com/Mailboost/aiquis-idp#readme) です。
+AIQUISアプリはOpenID Connectのクライアントです。認証を担当する既存リポジトリは [Mailboost/aiquis-idp](https://github.com/Mailboost/aiquis-idp#readme) です。
 
 ## 接続を準備する
 

@@ -1,6 +1,6 @@
 ---
 name: aiquis-web
-description: Aiquis派生アプリでReact画面、フォーム、ルート、APIデータの取得や更新を実装するときに使う。
+description: AIQUIS派生アプリでReact画面、フォーム、ルート、APIデータの取得や更新を実装するときに使う。
 ---
 
 # Web画面を変更する
