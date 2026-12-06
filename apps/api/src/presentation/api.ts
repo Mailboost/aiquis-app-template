@@ -16,7 +16,9 @@ import {
   confirmOrder,
 } from "../application/sales.js";
 import { auth, currentUser, demo, origin } from "../infrastructure/auth.js";
-import { listProjects, createProject } from "../infrastructure/projects.js";
+import { organizations } from "./organizations.js";
+import { createProject } from "../application/administration.js";
+import { listProjects } from "../infrastructure/projects.js";
 
 export const api = new Hono<{ Variables: { userId: string } }>();
 api.use("*", async (c, next) => {
@@ -32,12 +34,13 @@ api.route("/auth", auth);
 api.get("/session", async (c) =>
   c.json({ userId: await currentUser(c), demo }),
 );
-api.use("/projects/*", async (c, next) => {
+api.use("*", async (c, next) => {
   const id = await currentUser(c);
   if (!id) return c.json({ error: "ログインしてください" }, 401);
   c.set("userId", id);
   await next();
 });
+api.route("/organizations", organizations);
 api.get("/projects", async (c) => c.json(await listProjects(c.get("userId"))));
 api.post("/projects", async (c) => {
   const { name, orgId } = z
@@ -109,7 +112,11 @@ api.post("/projects/:id/orders/:order/confirm", async (c) => {
 api.onError((e, c) => {
   if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
     return c.json({ error: "同じコードが登録されています" }, 409);
-  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2034")
+  if (
+    (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2034") ||
+    (e.name === "DriverAdapterError" && typeof e.cause === "object" &&
+      e.cause !== null && "kind" in e.cause && e.cause.kind === "TransactionWriteConflict")
+  )
     return c.json(
       { error: "同時に更新されました。最新の内容を確認してください" },
       409,

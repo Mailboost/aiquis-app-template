@@ -1,6 +1,5 @@
 import { Prisma } from "@prisma/client";
 import { db } from "./database.js";
-import { AppError } from "../domain/sales.js";
 
 export const membership = (userId: string) => ({
   members: { some: { userId } },
@@ -22,30 +21,6 @@ export function listProjects(userId: string) {
       rows.map(({ members, ...p }) => ({ ...p, role: members[0].role })),
     );
 }
-export async function createProject(
-  userId: string,
-  orgId: string,
-  name: string,
-) {
-  return db.$transaction(async (tx) => {
-    if (
-      !(await tx.orgMember.findUnique({
-        where: { orgId_userId: { orgId, userId } },
-      }))
-    )
-      throw new AppError(404, "組織が見つかりません");
-    const editor = await tx.projectMember.findFirst({
-      where: { userId, role: "EDITOR", project: { orgId } },
-      select: { userId: true },
-    });
-    if (!editor)
-      throw new AppError(403, "新規プロジェクトには組織内の編集権限が必要です");
-    return tx.project.create({
-      data: { name, orgId, members: { create: { userId, role: "EDITOR" } } },
-      select: { id: true },
-    });
-  });
-}
 export async function provision(issuer: string, subject: string, demo = false) {
   // Create the user, personal organization and first project as a single transaction.
   const where = { issuer_subject: { issuer, subject } };
@@ -57,7 +32,7 @@ export async function provision(issuer: string, subject: string, demo = false) {
       const org = await tx.organization.create({
         data: {
           name: "マイワークスペース",
-          members: { create: { userId: user.id } },
+          members: { create: { userId: user.id, role: "ADMIN" } },
         },
       });
       await tx.project.create({

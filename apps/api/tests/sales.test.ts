@@ -223,3 +223,140 @@ test("organization catalog, draft, confirmation and transactional access checks"
   });
   assert.equal((await call(base + "/sales", viewer.cookie)).status, 404);
 });
+
+test("organization administration, membership lifecycle and last-admin concurrency", async () => {
+  const [owner, other, outsider] = rows;
+  const go = (
+    url: string,
+    method = "GET",
+    data?: unknown,
+    cookie = owner.cookie,
+  ) => call(url, cookie, method, data);
+  assert.equal((await call("/organizations")).status, 401);
+  const made = await go("/organizations", "POST", { name: "管理テスト" });
+  assert.equal(made.status, 201);
+  const org = await made.json(),
+    root = "/organizations/" + org.id;
+  try {
+    const detail = async () => (await go(root + "/admin")).json();
+    assert.equal((await detail()).projects.length, 0);
+    assert.equal(
+      (await go(root + "/admin", "GET", undefined, outsider.cookie)).status,
+      404,
+    );
+    assert.equal((await go(root, "PATCH", { name: "営業本部" })).status, 200);
+    const p = await (
+      await go(root + "/projects", "POST", { name: "東日本" })
+    ).json();
+    assert.equal(
+      (
+        await go(root + "/projects/" + outsider.projectId, "PATCH", {
+          name: "他組織",
+        })
+      ).status,
+      404,
+    );
+    assert.equal(
+      (await go(root + "/projects/" + p.id, "PATCH", { name: "営業一課" }))
+        .status,
+      200,
+    );
+    const user = root + "/members/" + other.userId,
+      scope = root + "/projects/" + p.id + "/members/" + other.userId;
+    assert.equal(
+      (
+        await go(root + "/members", "POST", {
+          userId: other.userId,
+          name: "佐藤",
+        })
+      ).status,
+      201,
+    );
+    assert.equal(
+      (
+        await go(root + "/members", "POST", {
+          userId: other.userId,
+          name: "佐藤",
+        })
+      ).status,
+      409,
+    );
+    assert.equal((await go(user, "PATCH", { name: "佐藤 営業" })).status, 200);
+    assert.equal(
+      (await go(user + "/role", "PUT", { role: "ADMIN" }, other.cookie)).status,
+      403,
+    );
+    assert.equal(
+      (
+        await go(
+          root + "/projects/" + p.id + "/members/" + outsider.userId,
+          "PUT",
+          { role: "EDITOR" },
+        )
+      ).status,
+      404,
+    );
+    const catalog = "/projects/" + p.id + "/customers";
+    const write = () =>
+      go(catalog, "POST", { name: "顧客", code: "A1" }, other.cookie);
+    assert.equal((await write()).status, 404);
+    assert.equal((await go(scope, "PUT", { role: "VIEWER" })).status, 200);
+    assert.equal(
+      (await go("/projects/" + p.id + "/sales", "GET", undefined, other.cookie))
+        .status,
+      200,
+    );
+    assert.equal((await write()).status, 403);
+    assert.equal((await go(scope, "PUT", { role: "EDITOR" })).status, 200);
+    assert.equal((await write()).status, 201);
+    assert.equal(
+      (await go(root + "/admin", "GET", undefined, other.cookie)).status,
+      403,
+    );
+    assert.equal((await go(scope, "PUT", { role: null })).status, 200);
+    assert.equal((await write()).status, 404);
+    assert.equal((await go(scope, "PUT", { role: "EDITOR" })).status, 200);
+    assert.equal((await go(user, "DELETE")).status, 200);
+    assert.equal((await write()).status, 404);
+    assert.equal(
+      await db.projectMember.count({
+        where: { userId: other.userId, projectId: p.id },
+      }),
+      0,
+    );
+    assert.equal(
+      (await go(root + "/members/" + owner.userId, "DELETE")).status,
+      409,
+    );
+    assert.equal(
+      (
+        await go(root + "/members/" + owner.userId + "/role", "PUT", {
+          role: "MEMBER",
+        })
+      ).status,
+      409,
+    );
+    assert.ok(
+      (await detail()).adminEvents.some(
+        (e: { action: string; target: string }) =>
+          e.action === "member.removed" && e.target === other.userId,
+      ),
+    );
+    await go(root + "/members", "POST", { userId: other.userId, name: "佐藤" });
+    await go(user + "/role", "PUT", { role: "ADMIN" });
+    const result = await Promise.all([
+      go(root + "/members/" + owner.userId + "/role", "PUT", {
+        role: "MEMBER",
+      }),
+      go(user + "/role", "PUT", { role: "MEMBER" }, other.cookie),
+    ]);
+    assert.deepEqual(result.map((r) => r.status).sort(), [200, 409]);
+    assert.equal(
+      await db.orgMember.count({ where: { orgId: org.id, role: "ADMIN" } }),
+      1,
+    );
+  } finally {
+    await db.project.deleteMany({ where: { orgId: org.id } });
+    await db.organization.delete({ where: { id: org.id } });
+  }
+});

@@ -36,19 +36,27 @@ model Session {
 }
 
 model Organization {
-  id        String      @id @default(cuid())
-  name      String
-  members   OrgMember[]
-  customers Customer[]
-  products  Product[]
-  projects  Project[]
+  id          String       @id @default(cuid())
+  name        String
+  adminEvents AdminEvent[]
+  members     OrgMember[]
+  customers   Customer[]
+  products    Product[]
+  projects    Project[]
+}
+
+enum OrgRole {
+  MEMBER
+  ADMIN
 }
 
 model OrgMember {
-  userId String
-  orgId  String
-  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  org    Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  role        OrgRole      @default(MEMBER)
+  displayName String?
+  userId      String
+  orgId       String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@id([orgId, userId])
 }
@@ -183,4 +191,17 @@ model SalesEvent {
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId, at])
+}
+
+model AdminEvent {
+  id      String       @id @default(cuid())
+  orgId   String
+  actorId String
+  action  String
+  target  String
+  detail  String
+  at      DateTime     @default(now())
+  org     Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, at])
 }

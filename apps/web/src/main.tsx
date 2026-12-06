@@ -30,6 +30,10 @@ import {
   ArrowRight,
   Box,
   Building2,
+  Users,
+  Folder,
+  ShieldCheck,
+  IdCard,
   Check,
   ChevronsUpDown,
   PanelLeft,
@@ -48,6 +52,12 @@ import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ApiError, request, sections, type View, type Project } from "./client";
 import { Dialog } from "./dialog";
+import {
+  Administration,
+  adminSections,
+  type AdminView,
+  type Org,
+} from "./administration";
 import { SalesWorkspace } from "./sales";
 import "./styles.css";
 
@@ -60,7 +70,16 @@ const cache = new QueryClient({
     },
   }),
 });
+type WorkspaceView = View | AdminView;
+const labels = { ...sections, ...adminSections };
+function isAdminView(v: WorkspaceView): v is AdminView {
+  return Object.hasOwn(adminSections, v);
+}
 const icons = {
+  organization: Building2,
+  users: Users,
+  projects: Folder,
+  permissions: ShieldCheck,
   orders: ReceiptText,
   customers: BookUser,
   products: Boxes,
@@ -72,13 +91,12 @@ const route = createRoute({
   path: "/",
   validateSearch: (
     value: Record<string, unknown>,
-  ): { project?: string; view: View } => ({
+  ): { project?: string; org?: string; view: WorkspaceView } => ({
     project: typeof value.project === "string" ? value.project : undefined,
+    org: typeof value.org === "string" ? value.org : undefined,
     view:
-      value.view === "products" ||
-      value.view === "customers" ||
-      value.view === "history"
-        ? value.view
+      typeof value.view === "string" && Object.hasOwn(labels, value.view)
+        ? (value.view as WorkspaceView)
         : "orders",
   }),
   component: App,
@@ -165,7 +183,13 @@ function Workspace({
     queryKey: ["projects", userId],
     queryFn: () => request<Project[]>("/projects"),
   });
-  const search: { project?: string; view: View } = route.useSearch(),
+  const organizations = useQuery({
+    queryKey: ["organizations", userId],
+    queryFn: () => request<Org[]>("/organizations"),
+  });
+  const [identity, setIdentity] = useState(false);
+  const search: { project?: string; org?: string; view: WorkspaceView } =
+      route.useSearch(),
     navigate = route.useNavigate();
   const [adding, setAdding] = useState(false),
     [name, setName] = useState("");
@@ -182,15 +206,40 @@ function Workspace({
   useEffect(() => {
     if (desktop) setMenuOpen(false);
   }, [desktop]);
+  const matchingProject = list.data?.find((p) => p.id === search.project);
+  const org =
+    organizations.data?.find((o) => o.id === search.org) ??
+    organizations.data?.find(
+      (o) => o.id === (matchingProject ?? list.data?.[0])?.org.id,
+    ) ??
+    organizations.data?.[0];
   const project =
-    list.data?.find((p) => p.id === search.project) ?? list.data?.[0];
-  function select(id: string, view: View = "orders") {
-    void navigate({ search: { project: id, view } });
+    matchingProject?.org.id === org?.id
+      ? matchingProject
+      : list.data?.find((p) => p.org.id === org?.id);
+  const adminView = isAdminView(search.view) ? search.view : null;
+  const businessView: View = isAdminView(search.view) ? "orders" : search.view;
+  function navigateTo(
+    orgId: string | undefined,
+    id: string | undefined,
+    view: WorkspaceView,
+  ) {
+    void navigate({ search: { org: orgId, project: id, view } });
+  }
+  function select(id: string, view: WorkspaceView = "orders") {
+    navigateTo(
+      list.data?.find((p) => p.id === id)?.org.id ?? org?.id,
+      id,
+      view,
+    );
+  }
+  function selectOrg(id: string) {
+    navigateTo(id, list.data?.find((p) => p.org.id === id)?.id, "organization");
   }
   const create = useMutation({
     mutationFn: () =>
       request<{ id: string }>("/projects", "POST", {
-        orgId: project!.org.id,
+        orgId: org!.id,
         name,
       }),
     onSuccess: async (p) => {
@@ -200,12 +249,22 @@ function Workspace({
       setName("");
     },
   });
-  const groups: { title: string; views: View[] }[] = [
-    { title: "販売管理", views: ["orders"] },
-    { title: "マスター", views: ["customers", "products"] },
-    ...(project?.role === "EDITOR"
-      ? [{ title: "管理", views: ["history" as const] }]
+  const manageViews: WorkspaceView[] =
+    org?.role === "ADMIN"
+      ? ["organization", "users", "projects", "permissions"]
+      : [];
+  if (project?.role === "EDITOR") manageViews.push("history");
+  const groups: { title: string; views: WorkspaceView[] }[] = [
+    ...(project
+      ? [
+          { title: "販売管理", views: ["orders" as const] },
+          {
+            title: "マスター",
+            views: ["customers" as const, "products" as const],
+          },
+        ]
       : []),
+    ...(manageViews.length ? [{ title: "管理", views: manageViews }] : []),
   ];
   const projectItems: DropdownMenuOption[] = (list.data ?? []).map((item) => ({
     id: item.id,
@@ -214,7 +273,20 @@ function Workspace({
     endContent: item.id === project?.id ? <Check size={15} /> : undefined,
     onClick: () => select(item.id),
   }));
-  if (project?.role === "EDITOR")
+  const managedOrgs =
+    organizations.data?.filter((o) => o.role === "ADMIN") ?? [];
+  if (managedOrgs.length)
+    projectItems.push({
+      type: "section",
+      title: "組織管理",
+      items: managedOrgs.map((o) => ({
+        id: o.id,
+        label: o.name,
+        icon: <Building2 size={15} />,
+        onClick: () => selectOrg(o.id),
+      })),
+    });
+  if (org?.role === "ADMIN")
     projectItems.push(
       { type: "divider" },
       {
@@ -231,15 +303,15 @@ function Workspace({
       aria-label="プロジェクトナビゲーション"
       className="w-full"
       footer={
-        project && (
+        org && (
           <div className="flex min-w-0 items-center gap-2.5 border-t border-zinc-700/60 px-2 pt-3 pb-2 text-sm font-semibold">
             <Building2 size={17} className="shrink-0 text-zinc-400" />
-            <span className="truncate">{project.org.name}</span>
+            <span className="truncate">{org.name}</span>
           </div>
         )
       }
     >
-      {project &&
+      {org &&
         groups.map((group) => (
           <SideNavSection key={group.title} title={group.title}>
             {group.views.map((v) => {
@@ -247,11 +319,11 @@ function Workspace({
               return (
                 <SideNavItem
                   key={v}
-                  label={sections[v]}
+                  label={labels[v]}
                   icon={<Icon size={17} strokeWidth={1.6} />}
                   isSelected={search.view === v}
                   onClick={() => {
-                    select(project.id, v);
+                    navigateTo(org.id, project?.id, v);
                     setMenuOpen(false);
                   }}
                 />
@@ -285,17 +357,19 @@ function Workspace({
           />
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-2 px-2 sm:gap-4 sm:px-5">
-          {project && (
+          {org && (
             <DropdownMenu
               items={projectItems}
               presentation="popover"
               renderTrigger={(props) => (
                 <button
                   {...props}
-                  aria-label={"プロジェクトを切り替え：" + project.name}
+                  aria-label={
+                    "プロジェクトを切り替え：" + (project?.name ?? org.name)
+                  }
                   className="flex min-w-0 items-center gap-1.5 rounded px-1 py-1.5 text-sm font-semibold hover:bg-zinc-800"
                 >
-                  <span className="truncate">{project.name}</span>
+                  <span className="truncate">{project?.name ?? org.name}</span>
                   <ChevronsUpDown
                     size={14}
                     className="shrink-0 text-zinc-400"
@@ -310,9 +384,9 @@ function Workspace({
             販売管理
           </span>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
-            {project && search.view !== "history" && (
+            {project && !adminView && search.view !== "history" && (
               <button
-                aria-label={sections[search.view] + "を検索"}
+                aria-label={labels[search.view] + "を検索"}
                 aria-expanded={searchOpen}
                 onClick={() =>
                   searchOpen ? closeSearch() : setSearchOpen(true)
@@ -326,6 +400,11 @@ function Workspace({
             <DropdownMenu
               alignment="end"
               items={[
+                {
+                  label: "自分のユーザーID",
+                  icon: <IdCard size={15} />,
+                  onClick: () => setIdentity(true),
+                },
                 {
                   label: "ログアウト",
                   icon: <LogOut size={15} />,
@@ -380,16 +459,16 @@ function Workspace({
           </Drawer>
         )}
         <main className="mx-auto w-full min-w-0 max-w-[1440px] px-4 pt-7 pb-12 sm:px-8 lg:px-12 xl:px-16">
-          {project && searchOpen && search.view !== "history" && (
+          {project && !adminView && searchOpen && search.view !== "history" && (
             <div className="mb-5 flex max-w-md items-center gap-2">
               <TextInput
                 type="search"
-                label={sections[search.view] + "を検索"}
+                label={labels[search.view] + "を検索"}
                 isLabelHidden
                 hasAutoFocus
                 hasClear
                 width="100%"
-                placeholder={sections[search.view] + "を検索"}
+                placeholder={labels[search.view] + "を検索"}
                 value={filter}
                 onChange={setFilter}
                 onKeyDown={(e) => {
@@ -406,16 +485,25 @@ function Workspace({
             </div>
           )}
           {authError && <p role="alert">{authError}</p>}
-          {list.isPending ? (
+          {list.isPending || organizations.isPending ? (
             <p>読み込み中…</p>
-          ) : list.error ? (
-            <p role="alert">{list.error.message}</p>
+          ) : list.error || organizations.error ? (
+            <p role="alert">{(list.error ?? organizations.error)?.message}</p>
+          ) : adminView && org ? (
+            <Administration
+              key={org.id + adminView}
+              org={org}
+              view={adminView}
+              organizations={organizations.data ?? []}
+              userId={userId}
+              selectOrg={selectOrg}
+            />
           ) : project ? (
             <SalesWorkspace
               key={project.id + search.view}
               project={project}
               filter={filter}
-              view={search.view}
+              view={businessView}
               changeView={(v) => select(project.id, v)}
               userId={userId}
             />
@@ -424,6 +512,14 @@ function Workspace({
           )}
         </main>
       </div>
+      {identity && (
+        <Dialog title="自分のユーザーID" onClose={() => setIdentity(false)}>
+          <p className="mb-3 text-sm text-secondary">
+            他の組織に参加するときは、このIDを組織管理者に共有してください。
+          </p>
+          <code className="select-all break-all">{userId}</code>
+        </Dialog>
+      )}
       {adding && (
         <Dialog title="プロジェクトを作成" onClose={() => setAdding(false)}>
           <form
