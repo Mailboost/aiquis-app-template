@@ -19,6 +19,8 @@ Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキ�
 
 ### バックエンド（`apps/api`）
 
+**レイヤードアーキテクチャ**を採用します。HTTPリクエストはプレゼンテーション層で検証し、アプリケーション層のユースケースに渡します。業務ルールはドメイン層に置き、DBアクセスと外部IdPとの通信はインフラストラクチャ層で実装します。
+
 | 用途 | 採用技術 |
 | --- | --- |
 | 言語・ランタイム | TypeScript、Node.js |
@@ -61,8 +63,10 @@ aiquis-app-template/
 │   │   └── package.json
 │   ├── api/                         # バックエンド
 │   │   ├── src/
-│   │   │   ├── routes/              # HonoのAPIルート
-│   │   │   ├── auth/                # IdP連携・セッション
+│   │   │   ├── presentation/        # Honoルート・ZodによるHTTP入力検証
+│   │   │   ├── application/         # ユースケース
+│   │   │   ├── domain/              # 業務ルール
+│   │   │   ├── infrastructure/      # Prisma・Aiquis IdPとの通信
 │   │   │   └── index.ts             # APIのエントリーポイント
 │   │   ├── prisma/
 │   │   │   ├── schema.prisma

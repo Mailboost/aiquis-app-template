@@ -5,9 +5,9 @@ description: Aiquis派生アプリのHono API、Zod入力検証、Prismaによ�
 
 # APIと認証を変更する
 
-対象機能のHonoルートと対応するPrismaモデルを確認する。初期構築時の配置は `apps/api/src/routes/` と `apps/api/prisma/`。公開するパス・入力・ステータスコード・レスポンスをWeb側の呼び出しと揃える。
+バックエンドはレイヤードアーキテクチャを採用する。`apps/api/src/` の `presentation/` にHonoルート、`application/` にユースケース、`domain/` に業務ルール、`infrastructure/` にPrismaやIdPとの接続実装を置く。Prismaスキーマとマイグレーションは `apps/api/prisma/` に置く。公開するパス・入力・ステータスコード・レスポンスをWeb側の呼び出しと揃える。
 
-- JSON、クエリ、パスパラメータはルートの入口でZodを使って検証し、検証済みの値をデータ操作に渡す。
+- JSON、クエリ、パスパラメータはルートの入口でZodを使って検証し、検証済みの値をユースケースに渡す。
 - 利用者別データでは、検証済みセッションから得た利用者を検索・更新条件に含める。認証連携ではIssuerと `sub` の組み合わせを識別子にする。
 - OIDCを変更するときは対象IdPのDiscoveryと登録済みコールバックを確認する。コード交換とクライアントシークレットの管理はAPIで行い、Authorization Code + PKCE（S256）を使う。連携仕様は [aiquis-idp](https://github.com/Mailboost/aiquis-idp#readme) を参照する。
 - DB構造が変わる場合はPrismaスキーマと対応するマイグレーションを一緒に更新し、ローカルのPostgreSQLで適用を確認する。
