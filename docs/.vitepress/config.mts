@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 const guides = [
-  { text: '機能を追加する', link: '/guide/feature' },
+  { text: '販売管理の設計', link: '/guide/feature' },
   { text: '画面とフォーム', link: '/guide/web' },
   { text: 'APIとデータアクセス', link: '/guide/api' },
   { text: 'ログインと認可', link: '/guide/auth' },

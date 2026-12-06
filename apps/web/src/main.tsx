@@ -22,12 +22,23 @@ import {
   SideNavSection,
 } from "@astryxdesign/core/SideNav";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { ArrowRight, Folder, LogOut, Menu, Plus, X } from "lucide-react";
+import {
+  ArrowRight,
+  Folder,
+  Boxes,
+  BookUser,
+  ReceiptText,
+  History,
+  LogOut,
+  Menu,
+  Plus,
+  X,
+} from "lucide-react";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { ApiError, request, type Project } from "./client";
+import { ApiError, request, sections, type View, type Project } from "./client";
 import { Dialog } from "./dialog";
-import { TaskBoard } from "./tasks";
+import { SalesWorkspace } from "./sales";
 import logo from "./assets/aiquis-logo.png";
 import "./styles.css";
 
@@ -40,7 +51,12 @@ const cache = new QueryClient({
     },
   }),
 });
-type View = "board" | "table" | "history";
+const icons = {
+  orders: ReceiptText,
+  customers: BookUser,
+  products: Boxes,
+  history: History,
+};
 const root = createRootRoute();
 const route = createRoute({
   getParentRoute: () => root,
@@ -50,7 +66,11 @@ const route = createRoute({
   ): { project?: string; view: View } => ({
     project: typeof value.project === "string" ? value.project : undefined,
     view:
-      value.view === "table" || value.view === "history" ? value.view : "board",
+      value.view === "products" ||
+      value.view === "customers" ||
+      value.view === "history"
+        ? value.view
+        : "orders",
   }),
   component: App,
 });
@@ -66,7 +86,7 @@ function Wordmark() {
         className="h-auto w-24"
       />
       <span aria-hidden="true" className="h-4 w-px bg-neutral-600" />
-      <span className="text-sm font-medium text-neutral-200">Projects</span>
+      <span className="text-sm font-medium text-neutral-200">販売管理</span>
     </div>
   );
 }
@@ -157,7 +177,7 @@ function Workspace({
   }, [desktop]);
   const project =
     list.data?.find((p) => p.id === search.project) ?? list.data?.[0];
-  function select(id: string, view: View = "board") {
+  function select(id: string, view: View = "orders") {
     void navigate({ search: { project: id, view } });
   }
   const create = useMutation({
@@ -199,10 +219,31 @@ function Workspace({
         />
       }
     >
+      {project && (
+        <SideNavSection title="販売管理">
+          {(Object.keys(sections) as View[])
+            .filter((v) => v !== "history" || project.role === "EDITOR")
+            .map((v) => {
+              const Icon = icons[v];
+              return (
+                <SideNavItem
+                  key={v}
+                  label={sections[v]}
+                  icon={<Icon size={16} />}
+                  isSelected={search.view === v}
+                  onClick={() => {
+                    select(project.id, v);
+                    setMenuOpen(false);
+                  }}
+                />
+              );
+            })}
+        </SideNavSection>
+      )}
       <SideNavSection
         title="プロジェクト"
         endContent={
-          project && (
+          project?.role === "EDITOR" && (
             <Button
               label="プロジェクトを作成"
               tooltip="プロジェクトを作成"
@@ -273,8 +314,8 @@ function Workspace({
         ) : list.error ? (
           <p role="alert">{list.error.message}</p>
         ) : project ? (
-          <TaskBoard
-            key={project.id}
+          <SalesWorkspace
+            key={project.id + search.view}
             project={project}
             view={search.view}
             changeView={(v) => select(project.id, v)}

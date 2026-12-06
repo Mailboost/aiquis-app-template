@@ -1,23 +1,11 @@
 import { Prisma } from "@prisma/client";
 import { db } from "./database.js";
-import { AppError } from "../domain/task.js";
+import { AppError } from "../domain/sales.js";
 
 export const membership = (userId: string) => ({
   members: { some: { userId } },
   org: { members: { some: { userId } } },
 });
-export async function findRole(
-  tx: Prisma.TransactionClient,
-  projectId: string,
-  userId: string,
-) {
-  const member = await tx.projectMember.findFirst({
-    where: { userId, projectId, project: membership(userId) },
-    select: { role: true },
-  });
-  if (!member) throw new AppError(404, "プロジェクトが見つかりません");
-  return member.role;
-}
 export function listProjects(userId: string) {
   return db.project
     .findMany({
@@ -46,6 +34,12 @@ export async function createProject(
       }))
     )
       throw new AppError(404, "組織が見つかりません");
+    const editor = await tx.projectMember.findFirst({
+      where: { userId, role: "EDITOR", project: { orgId } },
+      select: { userId: true },
+    });
+    if (!editor)
+      throw new AppError(403, "新規プロジェクトには組織内の編集権限が必要です");
     return tx.project.create({
       data: { name, orgId, members: { create: { userId, role: "EDITOR" } } },
       select: { id: true },
@@ -69,22 +63,34 @@ export async function provision(issuer: string, subject: string, demo = false) {
       await tx.project.create({
         data: {
           orgId: org.id,
-          name: "はじめてのプロジェクト",
+          name: "国内営業",
           members: { create: { userId: user.id, role: "EDITOR" } },
-          ...(demo
-            ? {
-                tasks: {
-                  create: [
-                    { title: "トップページの構成を決める", status: "TODO" },
-                    { title: "チームに初版を共有する", status: "TODO" },
-                    { title: "プロトタイプをレビューする", status: "DOING" },
-                    { title: "キックオフの議事録を整理する", status: "DONE" },
-                  ],
-                },
-              }
-            : {}),
         },
       });
+      if (demo) {
+        await tx.customer.createMany({
+          data: [
+            { orgId: org.id, code: "C-001", name: "青葉商事" },
+            { orgId: org.id, code: "C-002", name: "北浜デザイン" },
+          ],
+        });
+        await tx.product.createMany({
+          data: [
+            {
+              orgId: org.id,
+              code: "P-001",
+              name: "デスクライト",
+              unitPrice: 6800,
+            },
+            {
+              orgId: org.id,
+              code: "P-002",
+              name: "ノートスタンド",
+              unitPrice: 4200,
+            },
+          ],
+        });
+      }
       return user;
     });
   } catch (error) {

@@ -36,10 +36,12 @@ model Session {
 }
 
 model Organization {
-  id       String      @id @default(cuid())
-  name     String
-  members  OrgMember[]
-  projects Project[]
+  id        String      @id @default(cuid())
+  name      String
+  members   OrgMember[]
+  customers Customer[]
+  products  Product[]
+  projects  Project[]
 }
 
 model OrgMember {
@@ -52,13 +54,18 @@ model OrgMember {
 }
 
 model Project {
-  id      String          @id @default(cuid())
-  name    String
-  orgId   String
-  org     Organization    @relation(fields: [orgId], references: [id])
-  members ProjectMember[]
-  tasks   Task[]
-  events  Audit[]
+  id              String          @id @default(cuid())
+  name            String
+  orgId           String
+  org             Organization    @relation(fields: [orgId], references: [id])
+  members         ProjectMember[]
+  lastOrderNumber Int             @default(0)
+  orders          SalesOrder[]
+  salesEvents     SalesEvent[]
+  tasks           Task[]          @ignore
+  events          Audit[]         @ignore
+
+  @@unique([id, orgId])
 }
 
 model ProjectMember {
@@ -82,6 +89,7 @@ model Task {
   project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId, createdAt])
+  @@ignore
 }
 
 model Audit {
@@ -94,6 +102,85 @@ model Audit {
   afterStatus  Status?
   at           DateTime @default(now())
   project      Project  @relation(fields: [projectId], references: [id])
+
+  @@index([projectId, at])
+  @@ignore
+}
+
+enum OrderStatus {
+  DRAFT
+  CONFIRMED
+}
+
+model Customer {
+  id     String       @id @default(cuid())
+  orgId  String
+  code   String
+  name   String
+  org    Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  orders SalesOrder[]
+
+  @@unique([orgId, code])
+  @@unique([id, orgId])
+}
+
+model Product {
+  id        String           @id @default(cuid())
+  orgId     String
+  code      String
+  name      String
+  unitPrice Int
+  org       Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  lines     SalesOrderLine[]
+
+  @@unique([orgId, code])
+  @@unique([id, orgId])
+}
+
+model SalesOrder {
+  id           String           @id @default(cuid())
+  orgId        String
+  projectId    String
+  number       Int
+  customerId   String
+  customerName String
+  status       OrderStatus      @default(DRAFT)
+  version      Int              @default(1)
+  createdAt    DateTime         @default(now())
+  confirmedAt  DateTime?
+  project      Project          @relation(fields: [projectId, orgId], references: [id, orgId], onDelete: Cascade)
+  customer     Customer         @relation(fields: [customerId, orgId], references: [id, orgId], onDelete: Restrict)
+  lines        SalesOrderLine[]
+
+  @@unique([projectId, number])
+  @@unique([id, orgId])
+}
+
+model SalesOrderLine {
+  id          String     @id @default(cuid())
+  orderId     String
+  orgId       String
+  position    Int
+  productId   String
+  productCode String
+  productName String
+  unitPrice   Int
+  quantity    Int
+  order       SalesOrder @relation(fields: [orderId, orgId], references: [id, orgId], onDelete: Cascade)
+  product     Product    @relation(fields: [productId, orgId], references: [id, orgId], onDelete: Restrict)
+
+  @@unique([orderId, position])
+}
+
+model SalesEvent {
+  id        String   @id @default(cuid())
+  projectId String
+  userId    String
+  action    String
+  subjectId String
+  label     String
+  at        DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId, at])
 }

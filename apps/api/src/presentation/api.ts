@@ -1,14 +1,20 @@
 import { Hono } from "hono";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { AppError, patchInput, taskInput } from "../domain/task.js";
 import {
-  addTask,
-  board,
+  AppError,
+  orderInput,
+  customerInput,
+  productInput,
+  versionInput,
+} from "../domain/sales.js";
+import {
+  sales,
   history,
-  updateTask,
-  removeTask,
-} from "../application/tasks.js";
+  registerMaster,
+  saveOrder,
+  confirmOrder,
+} from "../application/sales.js";
 import { auth, currentUser, demo, origin } from "../infrastructure/auth.js";
 import { listProjects, createProject } from "../infrastructure/projects.js";
 
@@ -42,49 +48,67 @@ api.post("/projects", async (c) => {
     .parse(await c.req.json());
   return c.json(await createProject(c.get("userId"), orgId, name), 201);
 });
-api.get("/projects/:id/tasks", async (c) =>
-  c.json(await board(c.get("userId"), c.req.param("id"))),
+api.get("/projects/:id/sales", async (c) =>
+  c.json(await sales(c.get("userId"), c.req.param("id"))),
 );
 api.get("/projects/:id/history", async (c) =>
   c.json(await history(c.get("userId"), c.req.param("id"))),
 );
-api.post("/projects/:id/tasks", async (c) =>
+api.post("/projects/:id/customers", async (c) =>
   c.json(
-    await addTask(
+    await registerMaster(
       c.get("userId"),
       c.req.param("id"),
-      taskInput.parse(await c.req.json()),
+      customerInput.parse(await c.req.json()),
     ),
     201,
   ),
 );
-api.patch("/projects/:id/tasks/:task", async (c) => {
-  const { version, patch } = z
-    .object({ version: z.number().int().positive(), patch: patchInput })
-    .parse(await c.req.json());
-  return c.json(
-    await updateTask(
+api.post("/projects/:id/products", async (c) =>
+  c.json(
+    await registerMaster(
       c.get("userId"),
       c.req.param("id"),
-      c.req.param("task"),
+      productInput.parse(await c.req.json()),
+    ),
+    201,
+  ),
+);
+api.post("/projects/:id/orders", async (c) =>
+  c.json(
+    await saveOrder(
+      c.get("userId"),
+      c.req.param("id"),
+      orderInput.parse(await c.req.json()),
+    ),
+    201,
+  ),
+);
+api.put("/projects/:id/orders/:order", async (c) => {
+  const { version, ...input } = orderInput
+    .extend(versionInput.shape)
+    .parse(await c.req.json());
+  return c.json(
+    await saveOrder(c.get("userId"), c.req.param("id"), input, {
+      id: c.req.param("order"),
       version,
-      patch,
+    }),
+  );
+});
+api.post("/projects/:id/orders/:order/confirm", async (c) => {
+  const { version } = versionInput.parse(await c.req.json());
+  return c.json(
+    await confirmOrder(
+      c.get("userId"),
+      c.req.param("id"),
+      c.req.param("order"),
+      version,
     ),
   );
 });
-api.delete("/projects/:id/tasks/:task", async (c) => {
-  const { version } = z
-    .object({ version: z.number().int().positive() })
-    .parse(await c.req.json());
-  await removeTask(
-    c.get("userId"),
-    c.req.param("id"),
-    c.req.param("task"),
-    version,
-  );
-  return c.json({ ok: true });
-});
 api.onError((e, c) => {
+  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
+    return c.json({ error: "同じコードが登録されています" }, 409);
   if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2034")
     return c.json(
       { error: "同時に更新されました。最新の内容を確認してください" },

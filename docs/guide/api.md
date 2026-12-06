@@ -1,20 +1,14 @@
 # APIとデータアクセス
 
-バックエンドはレイヤードアーキテクチャです。タスク登録の例では、HTTP入力を受け取る場所と、業務判断・永続化の場所を次のように分けます。
+販売管理APIはレイヤードアーキテクチャを採用しています。受注を確定するときのコードは次の順にたどれます。
 
-| 層（apps/api/src 以下） | タスク登録で担当すること |
-| --- | --- |
-| presentation | Honoでリクエストを受け、Zodで入力を検証し、結果をHTTPレスポンスに変換する |
-| application | セッションで特定した利用者と入力から、タスクを登録する手順を組み立てる |
-| domain | タスクに共通する業務上の制約や、状態遷移の可否を判定する |
-| infrastructure | Prisma Clientで保存し、外部IdPと通信する |
+| 層 | ファイル（apps/api/src 配下） | 担当 |
+| --- | --- | --- |
+| presentation | presentation/api.ts | Honoルートでセッションを確認し、Zodでバージョンを検証する |
+| application | application/sales.ts | 編集権限の確認、下書きから確定への更新、監査記録をまとめる |
+| domain | domain/sales.ts | コード・単価・数量・明細数の制約と編集権限を定義する |
+| infrastructure | infrastructure/sales-store.ts | 現在の所属を確認し、Prismaで状態・バージョンを条件に更新する |
 
-## DB操作とスキーマ変更
+DB操作はPrisma ClientのモデルAPIを使います。スキーマは `apps/api/prisma/schema.prisma`、生成した差分は `apps/api/prisma/migrations/` で管理します。アプリやジョブに生SQLを書きません。
 
-DB操作にはPrisma ClientのモデルAPIを使います。タスク一覧では現在の組織・プロジェクト所属を照合し、アクセスできるプロジェクトのタスクに絞ります。手書きSQL、Prismaのraw系メソッド、ドライバによるSQL直接実行は禁止です。
-
-テーブルや列を変更する場合は `apps/api/prisma/schema.prisma` を変更し、Prisma Migrateが生成したマイグレーションをコミットします。ローカル開発用PostgreSQLで、既存データがある状態からの適用結果も確認します。
-
-## 業務操作の実装例
-
-受注承認のように同じ操作がAPIとジョブの両方に現れる場合は、同じユースケースを呼ぶ設計にできます。そこで権限を確認し、ドメインで状態遷移を判定し、承認状態と承認履歴を同一トランザクションで保存します。画面には「承認権限がありません」と「すでに承認されています」を区別して返せます。
+テストは `apps/api/tests/sales.test.ts` にあります。別組織の商品指定、別プロジェクトへのアクセス、二重確定、確定後の単価保持を実際のPostgreSQLで検証します。[データモデルとAPI一覧](./feature.md)

@@ -1,18 +1,18 @@
 # AIQUIS 開発ガイド
 
-AIQUISの認証基盤を使う業務アプリを作るチーム向けのドキュメントです。画面、API、データベース、クラウドの設計を、プロジェクト別のTODOアプリを例に説明します。
+AIQUISの認証基盤を使う業務アプリを作るチーム向けのドキュメントです。画面、API、データベース、クラウドの設計を、販売管理ERPを例に説明します。
 
-Web・API・PostgreSQLを使ったTODOアプリと3つのSkillsを利用できます。AI GatewayとAWS・AzureのTerraformは設計案です。
+Web・API・PostgreSQLを使った販売管理ERPと3つのSkillsを利用できます。AI GatewayとAWS・AzureのTerraformは設計案です。
 
 ## 目的から探す
 
 | やりたいこと | 読むページ |
 | --- | --- |
 | 初めてリポジトリを開く | [最初に読む](./getting-started.md) |
-| タスクの登録・状態変更の実装をたどる | [機能を追加する](./guide/feature.md) |
+| 受注の下書き・確定の実装をたどる | [販売管理の設計](./guide/feature.md) |
 | フォームを作り、保存後に一覧を更新する | [画面とフォーム](./guide/web.md) |
 | 業務ロジックとDBアクセスの置き場所を決める | [APIとデータアクセス](./guide/api.md) |
-| AIQUIS IdPと接続し、参加プロジェクトのタスクを返す | [ログインと認可](./guide/auth.md) |
+| AIQUIS IdPと接続し、参加プロジェクトの受注を返す | [ログインと認可](./guide/auth.md) |
 | AWS・Azureの環境構成を確認する | [Terraformと配備](./guide/infrastructure.md) |
 | PRをレビューする、Codexに依頼する | [開発規約](./reference/conventions.md)・[Skills](./reference/skills.md) |
 
