@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   QueryCache,
   QueryClient,
@@ -15,13 +15,20 @@ import {
 } from "@tanstack/react-router";
 import { Theme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
-import { Selector } from "@astryxdesign/core/Selector";
-import { ArrowRight, Columns3, Folder, LogOut, Plus } from "lucide-react";
+import { Drawer } from "@astryxdesign/core/Drawer";
+import {
+  SideNav,
+  SideNavItem,
+  SideNavSection,
+} from "@astryxdesign/core/SideNav";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { ArrowRight, Folder, LogOut, Menu, Plus, X } from "lucide-react";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ApiError, request, type Project } from "./client";
 import { Dialog } from "./dialog";
 import { TaskBoard } from "./tasks";
+import logo from "./assets/aiquis-logo.png";
 import "./styles.css";
 
 const cache = new QueryClient({
@@ -50,13 +57,16 @@ const route = createRoute({
 const router = createRouter({ routeTree: root.addChildren([route]) });
 function Wordmark() {
   return (
-    <div className="flex items-center gap-3 whitespace-nowrap">
-      <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-white">
-        <Columns3 size={17} strokeWidth={2.5} aria-hidden="true" />
-      </span>
-      <span className="text-xl font-bold tracking-tight">AIQUIS</span>
-      <span aria-hidden="true" className="h-4 w-px bg-neutral-300" />
-      <span className="text-base text-secondary">Projects</span>
+    <div className="flex items-center gap-3 whitespace-nowrap bg-neutral-950 px-4 py-4 text-white">
+      <img
+        src={logo}
+        alt="AIQUIS"
+        width={480}
+        height={106}
+        className="h-auto w-24"
+      />
+      <span aria-hidden="true" className="h-4 w-px bg-neutral-600" />
+      <span className="text-sm font-medium text-neutral-200">Projects</span>
     </div>
   );
 }
@@ -85,7 +95,9 @@ function App() {
     return (
       <main className="grid min-h-dvh place-items-center bg-neutral-100 p-5">
         <section className="w-full max-w-md rounded-2xl border border-border bg-card p-7 shadow-sm sm:p-10">
-          <Wordmark />
+          <div className="w-fit overflow-hidden rounded-lg">
+            <Wordmark />
+          </div>
           <h1 className="mt-12 mb-6 text-2xl font-semibold tracking-tight">
             ワークスペースにログイン
           </h1>
@@ -138,6 +150,11 @@ function Workspace({
     navigate = route.useNavigate();
   const [adding, setAdding] = useState(false),
     [name, setName] = useState("");
+  const desktop = useMediaQuery("(min-width: 64rem)");
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (desktop) setMenuOpen(false);
+  }, [desktop]);
   const project =
     list.data?.find((p) => p.id === search.project) ?? list.data?.[0];
   function select(id: string, view: View = "board") {
@@ -156,54 +173,101 @@ function Workspace({
       setName("");
     },
   });
-  return (
-    <div className="min-h-dvh bg-white text-primary">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:px-8 xl:px-12">
+  const sidebar = (
+    <SideNav
+      aria-label="プロジェクトナビゲーション"
+      className="w-full"
+      header={
+        <div className="flex items-center justify-between overflow-hidden rounded-lg bg-neutral-950">
           <Wordmark />
-          <div className="order-last flex w-full min-w-0 items-center gap-2 border-t border-border pt-3 sm:order-none sm:w-auto sm:max-w-md sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
-            {project && (
-              <>
-                <div className="min-w-0 flex-1 sm:w-64">
-                  <Selector
-                    label="プロジェクトを選択"
-                    isLabelHidden
-                    width="100%"
-                    startIcon={<Folder size={15} />}
-                    value={project.id}
-                    options={(list.data ?? []).map((p) => ({
-                      value: p.id,
-                      label: p.name,
-                    }))}
-                    onChange={(id) => select(id)}
-                  />
-                </div>
-                <Button
-                  label="プロジェクトを作成"
-                  tooltip="プロジェクトを作成"
-                  variant="ghost"
-                  isIconOnly
-                  icon={<Plus size={16} />}
-                  onClick={() => {
-                    create.reset();
-                    setAdding(true);
-                  }}
-                />
-              </>
-            )}
-          </div>
-          <div className="ml-auto">
-            <Button
-              label="ログアウト"
-              icon={<LogOut size={15} />}
-              variant="ghost"
-              onClick={logout}
-            />
-          </div>
+          {!desktop && (
+            <button
+              aria-label="メニューを閉じる"
+              onClick={() => setMenuOpen(false)}
+              className="mr-2 rounded p-2 text-white hover:bg-neutral-800"
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
-      </header>
-      {authError && <p role="alert">{authError}</p>}
-      <main className="mx-auto max-w-[1600px] px-5 pt-8 pb-12 sm:px-8 sm:pt-12 xl:px-12">
+      }
+      footer={
+        <SideNavItem
+          label="ログアウト"
+          icon={<LogOut size={16} />}
+          onClick={logout}
+        />
+      }
+    >
+      <SideNavSection
+        title="プロジェクト"
+        endContent={
+          project && (
+            <Button
+              label="プロジェクトを作成"
+              tooltip="プロジェクトを作成"
+              variant="ghost"
+              isIconOnly
+              size="sm"
+              icon={<Plus size={16} />}
+              onClick={() => {
+                setMenuOpen(false);
+                create.reset();
+                setAdding(true);
+              }}
+            />
+          )
+        }
+      >
+        {list.data?.map((item) => (
+          <SideNavItem
+            key={item.id}
+            label={item.name}
+            icon={<Folder size={16} />}
+            isSelected={item.id === project?.id}
+            onClick={() => {
+              select(item.id);
+              setMenuOpen(false);
+            }}
+          />
+        ))}
+      </SideNavSection>
+    </SideNav>
+  );
+  return (
+    <div className="min-h-dvh bg-white text-primary lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      {desktop ? (
+        <aside className="sticky top-0 h-dvh border-r border-border bg-neutral-50 p-2">
+          {sidebar}
+        </aside>
+      ) : (
+        <>
+          <header className="flex items-center justify-between bg-neutral-950 px-4 text-white">
+            <Wordmark />
+            <button
+              aria-label="プロジェクトメニューを開く"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+              className="rounded p-2 hover:bg-neutral-800"
+            >
+              <Menu size={21} />
+            </button>
+          </header>
+          <Drawer
+            isOpen={menuOpen}
+            onOpenChange={setMenuOpen}
+            side="start"
+            width={280}
+            label="プロジェクトメニュー"
+            padding={0}
+          >
+            <div className="h-full bg-neutral-50 p-2">{sidebar}</div>
+          </Drawer>
+        </>
+      )}
+      <main className="mx-auto w-full min-w-0 max-w-[1600px] px-5 pt-8 pb-12 sm:px-8 sm:pt-12 xl:px-10">
+        {authError && <p role="alert">{authError}</p>}
         {list.isPending ? (
           <p>読み込み中…</p>
         ) : list.error ? (
