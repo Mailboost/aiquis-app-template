@@ -4,17 +4,84 @@ Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキ�
 
 **現在は設計段階です。** 以下は初版の実装方針です。動作確認済みの起動・テスト・デプロイ手順は、各機能の実装と合わせて追加します。
 
-## アプリの構成
+## 技術スタック
 
-| 配置 | 役割 | 採用技術 |
-| --- | --- | --- |
-| `apps/web/` | 画面、ルーティング、APIデータの取得とキャッシュ | React 19、Vite、TanStack Router、TanStack Query |
-| `apps/api/` | 認証、入力検証、データの読み書き | Node.js、Hono、Zod、Prisma、PostgreSQL |
-| `apps/worker/` | 非同期処理や定期実行。最初のジョブが必要になった時点で追加 | Node.js |
-| `infra/aws/`、`infra/azure/` | クラウド別のインフラ定義 | Terraform |
-| `.github/workflows/` | アプリとインフラの自動チェック | GitHub Actions |
+### フロントエンド（`apps/web`）
 
-依存関係はルートのnpm workspacesで管理します。UI部品とテーマにはAstryx、配置や余白にはTailwind CSSを使います。Webは同一オリジンの `/api` を呼び、ローカル開発時はViteからHonoに転送します。
+| 用途 | 採用技術 |
+| --- | --- |
+| 言語・UI | TypeScript、React 19 |
+| 開発サーバー・ビルド | Vite |
+| 画面ルーティング | TanStack Router |
+| APIデータの取得・キャッシュ | TanStack Query |
+| UI部品・テーマ | Astryx |
+| レイアウト・スタイリング | Tailwind CSS |
+
+### バックエンド（`apps/api`）
+
+| 用途 | 採用技術 |
+| --- | --- |
+| 言語・ランタイム | TypeScript、Node.js |
+| HTTP API | Hono |
+| リクエストの入力検証 | Zod |
+| ORM・マイグレーション | Prisma |
+| データベース | PostgreSQL |
+| 認証 | Aiquis IdP（OpenID Connect） |
+
+### 開発・インフラ
+
+npm workspacesで依存関係を管理し、OxlintとGitHub Actionsでコードをチェックします。ローカルのPostgreSQLはDocker Composeで起動し、AWS・AzureのインフラはTerraformで管理します。
+
+## ディレクトリ構成
+
+以下は実装時の構成案です。`apps/worker/` は非同期処理や定期ジョブが必要になった時点で追加します。
+
+```text
+aiquis-app-template/
+├── apps/
+│   ├── web/                         # フロントエンド
+│   │   ├── src/
+│   │   │   ├── routes/              # TanStack Routerの画面ルート
+│   │   │   ├── components/          # Astryxを使うUI部品
+│   │   │   ├── main.tsx             # Reactのエントリーポイント
+│   │   │   └── styles.css           # Tailwind CSS・Astryxのテーマ
+│   │   ├── index.html
+│   │   ├── vite.config.ts
+│   │   ├── tsconfig.json
+│   │   └── package.json
+│   ├── api/                         # バックエンド
+│   │   ├── src/
+│   │   │   ├── routes/              # HonoのAPIルート
+│   │   │   ├── auth/                # IdP連携・セッション
+│   │   │   └── index.ts             # APIのエントリーポイント
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma
+│   │   │   └── migrations/
+│   │   ├── tsconfig.json
+│   │   └── package.json
+│   └── worker/                      # ジョブ追加時に作成
+├── infra/
+│   ├── aws/
+│   │   ├── environments/
+│   │   │   ├── staging/
+│   │   │   └── production/
+│   │   └── modules/
+│   └── azure/
+│       ├── environments/
+│       │   ├── staging/
+│       │   └── production/
+│       └── modules/
+├── .github/workflows/               # アプリCI・Terraformの検証と適用
+├── .env.example                     # 環境変数の設定例
+├── .node-version                    # 開発・CIのNode.jsバージョン
+├── .oxlintrc.json
+├── compose.yaml                     # ローカルのPostgreSQL
+├── package.json                     # npm workspaces・共通コマンド
+├── package-lock.json
+└── README.md
+```
+
+Webは同一オリジンの `/api` を呼び、ローカル開発時はViteからHonoに転送します。
 
 ## 初版のサンプル
 
@@ -34,16 +101,6 @@ Aiquisの認証基盤を使うWebアプリ向けのTypeScriptスターターキ�
 
 ## AWS・Azureへの配備
 
-両クラウドのTerraform定義を同梱します。同じWebビルド成果物とAPIコンテナイメージを使い、配備先に応じて次のディレクトリを選びます。
-
-```text
-infra/
-├── aws/
-│   ├── environments/{staging,production}/
-│   └── modules/
-└── azure/
-    ├── environments/{staging,production}/
-    └── modules/
-```
+両クラウドのTerraform定義を同梱します。同じWebビルド成果物とAPIコンテナイメージを使い、配備先に応じて `infra/aws/` または `infra/azure/` を選びます。
 
 各クラウドの定義はWeb配信、APIの実行環境、DB接続、実行権限、シークレット参照、ログを扱います。Terraformのstateは派生アプリ・クラウド・環境ごとに分けます。CIでは両クラウドの定義を検証し、環境にアクセスする `plan` と `apply` は対象を明示して実行します。本番の `apply` は承認後に実行する方針です。
