@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=../../.env --watch --import tsx src/index.ts",
     "start": "node --env-file-if-exists=../../.env dist/index.js",
-    "build": "tsc",
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --format=esm --outfile=dist/index.js --external:@prisma/* --external:@hono/* --external:hono --external:openid-client --external:zod",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:deploy": "node --env-file-if-exists=../../.env ../../node_modules/prisma/build/index.js migrate deploy && npm run admin:bootstrap",
@@ -13,6 +13,7 @@
     "admin:bootstrap": "node --env-file-if-exists=../../.env --import tsx scripts/bootstrap-admin.ts"
   },
   "dependencies": {
+    "@aiquis/kit": "1.0.0",
     "@hono/node-server": "^1.19.0",
     "hono": "^4.12.0",
     "@prisma/client": "7.10.1",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "prisma": "7.10.1",
-    "tsx": "^4.20.0"
+    "tsx": "^4.20.0",
+    "esbuild": "^0.28.2"
   }
 }

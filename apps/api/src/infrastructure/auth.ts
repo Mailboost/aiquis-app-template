@@ -8,7 +8,7 @@ import {
   setSignedCookie,
 } from "hono/cookie";
 import * as oidc from "openid-client";
-import { db } from "./database.js";
+import { db } from "@aiquis/kit/runtime";
 import { provision } from "./projects.js";
 
 export const origin = new URL(process.env.APP_ORIGIN || "http://127.0.0.1:5173")

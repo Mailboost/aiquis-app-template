@@ -2,7 +2,8 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
 import { api } from "../src/presentation/api.js";
-import { db } from "../src/infrastructure/database.js";
+import { db } from "@aiquis/kit/runtime";
+import { checkAvailability } from "@aiquis/kit/inventory";
 import { origin } from "../src/infrastructure/auth.js";
 import { provision, listProjects } from "../src/infrastructure/projects.js";
 
@@ -141,6 +142,16 @@ test("organization catalog, draft, confirmation and transactional access checks"
   const orderResponse = await post("/orders", draft);
   assert.equal(orderResponse.status, 201);
   const { id } = await orderResponse.json();
+  const stock = { productId: product.id, onHand: 3 };
+  const availability = () =>
+    checkAvailability(viewer.userId, editor.projectId, stock);
+  assert.equal((await availability()).demand, 0);
+  await assert.rejects(
+    checkAvailability(outsider.userId, editor.projectId, stock),
+    {
+      status: 404,
+    },
+  );
   const endpoint = "/orders/" + id;
   assert.equal(
     (
@@ -196,6 +207,11 @@ test("organization catalog, draft, confirmation and transactional access checks"
   const result = await (await call(base + "/sales", viewer.cookie)).json();
   const order = result.orders[0];
   assert.equal(order.status, "CONFIRMED");
+  assert.deepEqual(await availability(), { ...stock, demand: 4, shortage: 1 });
+  assert.equal(
+    (await checkAvailability(editor.userId, other.id, stock)).demand,
+    0,
+  );
   assert.ok(order.confirmedAt);
   assert.deepEqual(
     order.lines.map(

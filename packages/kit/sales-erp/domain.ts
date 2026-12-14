@@ -1,3 +1,4 @@
+import { AppError } from "@aiquis/kit/runtime";
 import { z } from "zod";
 
 export const customerInput = z
@@ -42,14 +43,6 @@ export type CustomerInput = z.infer<typeof customerInput>;
 export type ProductInput = z.infer<typeof productInput>;
 export const orderNumber = (number: number) =>
   "SO-" + String(number).padStart(5, "0");
-export class AppError extends Error {
-  constructor(
-    readonly status: 400 | 401 | 403 | 404 | 409,
-    message: string,
-  ) {
-    super(message);
-  }
-}
 export function requireEditor(role: string) {
   if (role !== "EDITOR")
     throw new AppError(403, "このプロジェクトの編集権限が必要です");

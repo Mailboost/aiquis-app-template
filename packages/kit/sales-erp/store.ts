@@ -1,12 +1,10 @@
 import type { Prisma } from "@prisma/client";
-import { db } from "./database.js";
-import { membership } from "./projects.js";
+import { db, membership, AppError } from "@aiquis/kit/runtime";
 import {
-  AppError,
   type CustomerInput,
   type ProductInput,
   type OrderInput,
-} from "../domain/sales.js";
+} from "./domain.ts";
 
 const withLines = { lines: { orderBy: { position: "asc" as const } } };
 function salesStore(

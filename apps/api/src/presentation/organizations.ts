@@ -3,8 +3,6 @@ import { z } from "zod";
 import {
   createOrganization,
   organizationsFor,
-} from "../infrastructure/admin-store.js";
-import {
   addMember,
   adminOverview,
   changeMember,
@@ -12,7 +10,7 @@ import {
   grantProjectRole,
   renameOrganization,
   renameProject,
-} from "../application/administration.js";
+} from "../modules.js";
 const nameInput = z.object({ name: z.string().trim().min(1).max(80) }).strict();
 const orgRole = z.object({ role: z.enum(["ADMIN", "MEMBER"]) }).strict();
 const projectRole = z

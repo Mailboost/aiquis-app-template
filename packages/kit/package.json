@@ -1,0 +1,24 @@
+{
+  "name": "@aiquis/kit",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./runtime": "./runtime.ts",
+    "./sales-erp": "./sales-erp/index.ts",
+    "./user-management": "./user-management/index.ts",
+    "./inventory": "./inventory/index.ts"
+  },
+  "files": [
+    "runtime.ts",
+    "sales-erp/*.ts",
+    "user-management/*.ts",
+    "inventory/*.ts"
+  ],
+  "peerDependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "hono": "^4.12.0",
+    "zod": "^4.0.0"
+  }
+}

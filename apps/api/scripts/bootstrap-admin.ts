@@ -1,5 +1,5 @@
 // Initialize organizations created before OrgMember.role existed.
-import { db } from "../src/infrastructure/database.js";
+import { db } from "@aiquis/kit/runtime";
 const args = process.argv.slice(2);
 if (args.length !== 0 && args.length !== 2)
   throw new Error("Specify both organizationId and userId");

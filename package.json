@@ -6,7 +6,8 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/kit"
   ],
   "engines": {
     "node": ">=24 <25"
@@ -14,9 +15,9 @@
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "dev:demo": "cross-env AIQUIS_LOCAL_DEMO=1 npm run dev",
-    "build": "npm run build --workspaces",
-    "lint": "oxlint apps",
-    "typecheck": "npm run typecheck --workspaces",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "oxlint apps packages/kit cli",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "db:generate": "npm run db:generate -w apps/api",
     "db:deploy": "npm run db:deploy -w apps/api",
     "test": "npm test -w apps/api",

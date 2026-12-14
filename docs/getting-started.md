@@ -19,6 +19,8 @@ cd my-app
 
 生成先は既定で `my-app/` です。`aiquis init customer-portal` のように名前を指定できます。同名のファイルやディレクトリがある場合は処理を中止します。
 
+画面とAPIルートはアプリ側で編集できます。共通の業務処理は `@aiquis/kit` を使います。生成された `.aiquis/` と `package-lock.json` もGitで管理してください。[モジュールを追加・改修・更新する](./guide/modules.md)
+
 ## AIQUIS IdPで起動する
 
 CLIは `.env` を作成して `SESSION_SECRET` を自動生成します。リポジトリを直接クローンした場合は `cp .env.example .env` を実行し、32文字以上のランダムな `SESSION_SECRET` を設定します。

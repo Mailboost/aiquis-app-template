@@ -4,8 +4,10 @@ import {
   type OrderInput,
   type CustomerInput,
   type ProductInput,
-} from "../domain/sales.js";
-import { withSalesStore } from "../infrastructure/sales-store.js";
+} from "./domain.ts";
+import { withSalesStore } from "./store.ts";
+
+export * from "./domain.ts";
 
 export function sales(userId: string, projectId: string) {
   return withSalesStore(userId, projectId, async (store) => ({

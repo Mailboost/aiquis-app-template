@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { initializeKit, manage } from "./kit.mjs";
 import { randomBytes } from "node:crypto";
 import {
   cpSync,
@@ -13,7 +14,12 @@ import {
 import { basename, join, resolve } from "node:path";
 
 const starter = resolve(import.meta.dirname, "..");
-const usage = "使い方: aiquis init [プロジェクト名]  (既定: my-app)";
+const usage = [
+  "aiquis init [プロジェクト名]  (既定: my-app)",
+  "aiquis add inventory",
+  "aiquis eject <user-management|sales-erp|inventory>",
+  "aiquis update [kit]",
+].join("\n");
 
 function generate(dir, name) {
   // Copy only the starter, never the CLI, local configuration or build outputs.
@@ -60,11 +66,14 @@ function generate(dir, name) {
   const lock = JSON.parse(read("package-lock.json"));
   for (const metadata of [pkg, lock.packages[""]]) {
     metadata.name = name;
+    metadata.workspaces = ["apps/*"];
     delete metadata.bin;
   }
+  pkg.scripts.lint = "oxlint apps modules";
   lock.name = name;
   writeJson("package.json", pkg);
   writeJson("package-lock.json", lock);
+  initializeKit(dir);
   const readme = read("README.md")
     .replace(/## プロジェクトを作成する[\s\S]*?(?=## AIQUIS IdPで起動する)/, "")
     .replace(/^aiquis-app-template\/$/m, name + "/")
@@ -110,12 +119,19 @@ function init(name = "my-app") {
   );
 }
 
-const [command, name, ...extra] = process.argv.slice(2);
+const args = process.argv.slice(2);
+if (args[0] === "module" && args[1] === "eject") args.shift();
+const [command, name, ...extra] = args;
 try {
-  if (command === "--help" || (command === "init" && name === "--help")) {
+  if (command === "--help" || name === "--help") {
     console.log(usage);
-  } else if (command === "init" && extra.length === 0) {
+  } else if (extra.length === 0 && command === "init") {
     init(name);
+  } else if (
+    extra.length === 0 &&
+    ["add", "eject", "update"].includes(command)
+  ) {
+    manage(process.cwd(), command, name);
   } else {
     throw new Error(usage);
   }

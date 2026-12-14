@@ -1,23 +1,22 @@
 import { Hono } from "hono";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { AppError } from "@aiquis/kit/runtime";
 import {
-  AppError,
+  extensions,
+  createProject,
   orderInput,
   customerInput,
   productInput,
   versionInput,
-} from "../domain/sales.js";
-import {
   sales,
   history,
   registerMaster,
   saveOrder,
   confirmOrder,
-} from "../application/sales.js";
+} from "../modules.js";
 import { auth, currentUser, demo, origin } from "../infrastructure/auth.js";
 import { organizations } from "./organizations.js";
-import { createProject } from "../application/administration.js";
 import { listProjects } from "../infrastructure/projects.js";
 
 export const api = new Hono<{ Variables: { userId: string } }>();
@@ -41,6 +40,7 @@ api.use("*", async (c, next) => {
   await next();
 });
 api.route("/organizations", organizations);
+api.route("/", extensions);
 api.get("/projects", async (c) => c.json(await listProjects(c.get("userId"))));
 api.post("/projects", async (c) => {
   const { name, orgId } = z

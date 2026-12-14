@@ -1,6 +1,5 @@
 import type { OrgRole, Prisma, Role } from "@prisma/client";
-import { db } from "./database.js";
-import { AppError } from "../domain/sales.js";
+import { db, AppError } from "@aiquis/kit/runtime";
 
 export function organizationsFor(userId: string) {
   return db.orgMember

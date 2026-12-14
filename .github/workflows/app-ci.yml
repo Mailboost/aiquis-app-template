@@ -2,9 +2,9 @@ name: Sales ERP
 on:
   push:
     branches: [main]
-    paths: ['apps/**', 'cli/**', 'package*.json', '.node-version', '.oxlintrc.json', '.github/workflows/app-ci.yml']
+    paths: ['apps/**', 'cli/**', 'packages/kit/**', 'modules/**', '.aiquis/**', 'package*.json', '.node-version', '.oxlintrc.json', '.github/workflows/app-ci.yml']
   pull_request:
-    paths: ['apps/**', 'cli/**', 'package*.json', '.node-version', '.oxlintrc.json', '.github/workflows/app-ci.yml']
+    paths: ['apps/**', 'cli/**', 'packages/kit/**', 'modules/**', '.aiquis/**', 'package*.json', '.node-version', '.oxlintrc.json', '.github/workflows/app-ci.yml']
 permissions:
   contents: read
 jobs:

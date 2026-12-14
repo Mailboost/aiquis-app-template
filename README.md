@@ -45,6 +45,19 @@ npm run dev
 
 IdPの接続設定を省略して試す場合は、上のDB準備まで終えたら `npm run dev:demo` で起動し、「ローカルデモを開く」を選びます。デモはループバック環境専用で、同じローカルDB内で1人のデモユーザーを共有します。初回に取引先と商品が各2件登録されます。
 
+## 共通モジュールを使う
+
+`aiquis init` は画面とAPIルートをアプリにコピーし、ユーザー管理と販売管理の業務処理を npm パッケージ `@aiquis/kit` から読み込みます。生成したプロジェクトのルートで、必要な操作を選びます。
+
+| コマンド | 操作 |
+| --- | --- |
+| `aiquis add inventory` | 手元の在庫数を確定受注数と照合するAPIを追加 |
+| `aiquis eject sales` | 販売管理を `modules/sales-erp/` に取り出してAPIの参照を切り替える |
+| `aiquis update` | CLIが管理するSkillsとGitHub Actionsを更新 |
+| `aiquis update kit` | インストール済みCLIが提供する版に共通パッケージを更新 |
+
+取り出したモジュールはプロジェクト側で管理します。配布形式、更新手順、個別改修の扱いは[共通モジュールの使い方](docs/guide/modules.md)を参照してください。
+
 ## 開発ドキュメント
 
 [GitHub Pagesで開発ガイドを読む](https://mailboost.github.io/aiquis-app-template/)
@@ -109,6 +122,7 @@ aiquis-app-template/
 ├── apps/
 │   ├── web/                         # フロントエンド
 │   │   ├── src/
+│   │   │   ├── administration.tsx   # ユーザー・組織・プロジェクト・権限
 │   │   │   ├── sales.tsx            # 受注一覧・マスター・操作履歴
 │   │   │   ├── order-form.tsx       # 取引先・商品明細の入力
 │   │   │   ├── dialog.tsx           # 共通ダイアログ
@@ -122,8 +136,7 @@ aiquis-app-template/
 │   ├── api/                         # バックエンド
 │   │   ├── src/
 │   │   │   ├── presentation/        # Honoルート・ZodによるHTTP入力検証
-│   │   │   ├── application/         # ユースケース
-│   │   │   ├── domain/              # 業務ルール
+│   │   │   ├── modules.ts           # 共通モジュールと個別改修の参照先
 │   │   │   ├── infrastructure/      # Prisma・AIQUIS IdPとの通信
 │   │   │   └── index.ts             # APIのエントリーポイント
 │   │   ├── prisma/
@@ -132,6 +145,8 @@ aiquis-app-template/
 │   │   ├── tsconfig.json
 │   │   └── package.json
 │   └── worker/                      # ジョブ追加時に作成
+├── .aiquis/                         # init で生成。配布パッケージと管理ファイルのハッシュ
+├── modules/                         # eject で取り出したモジュール
 ├── infra/
 │   ├── aws/
 │   │   ├── environments/
@@ -157,7 +172,7 @@ aiquis-app-template/
 └── README.md
 ```
 
-Webは同一オリジンの `/api` を呼び、ローカル開発時はViteからHonoに転送します。
+配布元リポジトリでは `packages/kit/` に共通モジュール、`cli/` に生成・更新コマンドを置きます。Webは同一オリジンの `/api` を呼び、ローカル開発時はViteからHonoに転送します。
 
 ## Skills
 

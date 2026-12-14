@@ -1,10 +1,6 @@
 import { Prisma } from "@prisma/client";
-import { db } from "./database.js";
+import { db, membership } from "@aiquis/kit/runtime";
 
-export const membership = (userId: string) => ({
-  members: { some: { userId } },
-  org: { members: { some: { userId } } },
-});
 export function listProjects(userId: string) {
   return db.project
     .findMany({

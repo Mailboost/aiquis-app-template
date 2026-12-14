@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 const guides = [
+  { text: '共通モジュール', link: '/guide/modules' },
   { text: '販売管理の設計', link: '/guide/feature' },
   { text: '画面とフォーム', link: '/guide/web' },
   { text: 'APIとデータアクセス', link: '/guide/api' },
