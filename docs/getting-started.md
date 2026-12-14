@@ -2,18 +2,27 @@
 
 ## 販売管理ERPを起動する
 
-Node.js 24とDocker Composeを用意し、リポジトリのルートから実行します。
+標準のログインには [AIQUIS IdP](./guide/auth.md) を使います。Node.js 24、npm、Docker Composeを用意し、リポジトリのルートで設定ファイルを作成します。
 
 ```sh
 cp .env.example .env
+```
+
+AIQUIS IdPにアプリを登録し、リダイレクト先に `http://127.0.0.1:5173/api/auth/callback` を指定します。`.env` に `OIDC_ISSUER`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET` と、32文字以上のランダムな `SESSION_SECRET` を設定してから起動します。
+
+```sh
 npm ci
 docker compose up -d --wait db
 npm run db:generate
 npm run db:deploy
-npm run dev:demo
+npm run dev
 ```
 
-`http://127.0.0.1:5173` を開き、「ローカルデモを開く」を選びます。初回のデモ登録時には取引先と商品が各2件作成されます。
+`http://127.0.0.1:5173` を開き、「AIQUIS IdPでログイン」を選びます。初回ログインで個人用の組織とプロジェクトが作成されます。
+
+### ローカルデモを使う場合
+
+IdPの接続設定を省略して試す場合は、上のDB準備まで終えたら `npm run dev:demo` で起動し、「ローカルデモを開く」を選びます。デモはループバック環境専用で、同じローカルDB内で1人のデモユーザーを共有します。初回に取引先と商品が各2件登録されます。
 
 ## 取引先登録から受注確定まで試す
 

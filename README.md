@@ -8,18 +8,27 @@ AIQUISの認証基盤を使う販売管理ERPのスターターキットです�
 
 ## ローカルで試す
 
-Node.js 24、npm、Docker Composeを用意し、リポジトリのルートから実行します。
+標準のログインには [AIQUIS IdP](docs/guide/auth.md) を使います。Node.js 24、npm、Docker Composeを用意し、リポジトリのルートで設定ファイルを作成します。
 
 ```sh
 cp .env.example .env
+```
+
+AIQUIS IdPにアプリを登録し、リダイレクト先に `http://127.0.0.1:5173/api/auth/callback` を指定します。`.env` に `OIDC_ISSUER`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET` と、32文字以上のランダムな `SESSION_SECRET` を設定してから起動します。
+
+```sh
 npm ci
 docker compose up -d --wait db
 npm run db:generate
 npm run db:deploy
-npm run dev:demo
+npm run dev
 ```
 
-`http://127.0.0.1:5173` で「ローカルデモを開く」を選ぶと販売管理画面が開きます。新規デモユーザーには取引先と商品が各2件登録されています。デモはループバック環境専用で、同じローカルDB内でひとつのデモユーザーを共有します。AIQUIS IdPでログインする場合は下記の認証設定を用意して `npm run dev` で起動します。
+`http://127.0.0.1:5173` を開き、「AIQUIS IdPでログイン」を選びます。初回ログインで個人用の組織とプロジェクトが作成されます。
+
+### ローカルデモを使う場合
+
+IdPの接続設定を省略して試す場合は、上のDB準備まで終えたら `npm run dev:demo` で起動し、「ローカルデモを開く」を選びます。デモはループバック環境専用で、同じローカルDB内で1人のデモユーザーを共有します。初回に取引先と商品が各2件登録されます。
 
 ## 開発ドキュメント
 
