@@ -2,7 +2,7 @@
 
 AIQUISの認証基盤を使う業務アプリを作るチーム向けのドキュメントです。画面、API、データベース、クラウドの設計を、販売管理ERPを例に説明します。
 
-Web・API・PostgreSQLを使った販売管理ERPと3つのSkillsを利用できます。AI GatewayとAWS・AzureのTerraformは設計案です。
+Web・API・PostgreSQLを使った販売管理ERPと3つのSkillsを利用できます。AI Gatewayで受注確認メールを下書きできます。AWS・AzureのTerraformは設計案です。
 
 ## 目的から探す
 
@@ -24,4 +24,4 @@ Web・API・PostgreSQLを使った販売管理ERPと3つのSkillsを利用でき
 | [ユーザー・プロジェクト・組織管理](./common/membership.md) | 利用者が所属する組織、参加するプロジェクト、参加から離脱まで |
 | [権限管理](./common/permissions.md) | プロジェクトごとの役割、APIでの操作・データ範囲の判定 |
 | [監査ログ](./common/audit.md) | 承認や役割変更の履歴、記録内容と閲覧権限 |
-| [AI Gateway（設計案）](./common/ai-gateway.md) | AIの利用権限、モデル呼び出し、上限と利用記録 |
+| [AI Gateway](./common/ai-gateway.md) | AIの利用権限、モデル呼び出し、上限と利用記録 |

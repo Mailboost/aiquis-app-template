@@ -4,6 +4,8 @@ AIQUISの認証基盤を使う販売管理ERPのスターターキットです�
 
 サイドバーの「管理」から、組織・ユーザー・プロジェクト・権限を管理できます。[メンバー追加と権限設定の手順](docs/common/membership.md)
 
+任意で[AI Gatewayを接続](docs/common/ai-gateway.md)すると、受注詳細から確認メールの文案を作成できます。
+
 ![販売管理ERPの受注一覧](docs/public/images/sales-orders.png)
 
 ## プロジェクトを作成する

@@ -124,3 +124,8 @@ auth.post("/logout", async (c) => {
   deleteCookie(c, "aiquis_session", cookie);
   return c.json({ ok: true });
 });
+
+// The service credential is shared across requests, never the user's session.
+export async function issueGatewayToken() {
+  return oidc.clientCredentialsGrant(await config(), { scope: "ai.invoke" });
+}

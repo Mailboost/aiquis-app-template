@@ -27,6 +27,7 @@ export type Order = {
   lines: OrderLine[];
 };
 export type Sales = {
+  gatewayEnabled?: boolean;
   customers: Customer[];
   products: Product[];
   orders: Order[];

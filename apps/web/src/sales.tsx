@@ -118,6 +118,45 @@ function MasterForm({
   );
 }
 
+function EmailDraft({ path, order }: { path: string; order: Order }) {
+  const draft = useMutation({
+    mutationFn: () =>
+      request<{ draft: string }>(
+        path + "/orders/" + order.id + "/email-draft",
+        "POST",
+        { version: order.version },
+      ),
+    retry: false,
+  });
+  return (
+    <section className="my-4 space-y-2 rounded-lg border border-border p-4 text-sm">
+      <p className="text-secondary">
+        商品名・数量・税抜単価をAIに送ります。メールは自動送信されません。
+      </p>
+      <Button
+        label={draft.data ? "文案を再作成" : "AIで受注確認メールを下書き"}
+        width="100%"
+        isLoading={draft.isPending}
+        isDisabled={draft.isPending}
+        onClick={() => draft.mutate()}
+      />
+      {draft.error && (
+        <p role="alert" className="text-red-300">
+          {draft.error.message}
+        </p>
+      )}
+      {draft.data && (
+        <p
+          role="status"
+          className="whitespace-pre-wrap [overflow-wrap:anywhere]"
+        >
+          {draft.data.draft}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function SalesWorkspace({
   project,
   view,
@@ -427,6 +466,13 @@ export function SalesWorkspace({
                   {yen(orderTotal(selected.lines))}
                 </strong>
               </div>
+              {editor && data.gatewayEnabled && (
+                <EmailDraft
+                  key={selected.id + ":" + selected.version}
+                  path={path}
+                  order={selected}
+                />
+              )}
               {selected.confirmedAt && (
                 <p className="text-sm text-secondary">
                   確定日時　

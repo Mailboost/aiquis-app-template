@@ -1,3 +1,5 @@
+import { orderDraft } from "../application/order-draft.js";
+import { gatewayEnabled, GatewayError } from "../infrastructure/ai-gateway.js";
 import { Hono } from "hono";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -52,7 +54,10 @@ api.post("/projects", async (c) => {
   return c.json(await createProject(c.get("userId"), orgId, name), 201);
 });
 api.get("/projects/:id/sales", async (c) =>
-  c.json(await sales(c.get("userId"), c.req.param("id"))),
+  c.json({
+    ...(await sales(c.get("userId"), c.req.param("id"))),
+    gatewayEnabled,
+  }),
 );
 api.get("/projects/:id/history", async (c) =>
   c.json(await history(c.get("userId"), c.req.param("id"))),
@@ -109,13 +114,29 @@ api.post("/projects/:id/orders/:order/confirm", async (c) => {
     ),
   );
 });
+api.post("/projects/:id/orders/:order/email-draft", async (c) => {
+  const { version } = versionInput.parse(await c.req.json());
+  return c.json(
+    await orderDraft(
+      c.get("userId"),
+      c.req.param("id"),
+      c.req.param("order"),
+      version,
+      c.req.raw.signal,
+    ),
+  );
+});
 api.onError((e, c) => {
+  if (e instanceof GatewayError) return c.json({ error: e.message }, e.status);
   if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
     return c.json({ error: "同じコードが登録されています" }, 409);
   if (
     (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2034") ||
-    (e.name === "DriverAdapterError" && typeof e.cause === "object" &&
-      e.cause !== null && "kind" in e.cause && e.cause.kind === "TransactionWriteConflict")
+    (e.name === "DriverAdapterError" &&
+      typeof e.cause === "object" &&
+      e.cause !== null &&
+      "kind" in e.cause &&
+      e.cause.kind === "TransactionWriteConflict")
   )
     return c.json(
       { error: "同時に更新されました。最新の内容を確認してください" },
