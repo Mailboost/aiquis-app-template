@@ -2,9 +2,9 @@ name: Sales ERP
 on:
   push:
     branches: [main]
-    paths: ['apps/**', 'package*.json', '.node-version', '.oxlintrc.json', '.github/workflows/app-ci.yml']
+    paths: ['apps/**', 'cli/**', 'package*.json', '.node-version', '.oxlintrc.json', '.github/workflows/app-ci.yml']
   pull_request:
-    paths: ['apps/**', 'package*.json', '.node-version', '.oxlintrc.json', '.github/workflows/app-ci.yml']
+    paths: ['apps/**', 'cli/**', 'package*.json', '.node-version', '.oxlintrc.json', '.github/workflows/app-ci.yml']
 permissions:
   contents: read
 jobs:
@@ -26,6 +26,9 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Verify starter generation
+        if: hashFiles('cli/init.test.mjs') != ''
+        run: node --test cli/init.test.mjs
       - run: npm ci
       - run: npm run db:generate
       - run: npm run db:deploy

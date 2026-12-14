@@ -1,5 +1,8 @@
 {
   "name": "aiquis-app-template",
+  "bin": {
+    "aiquis": "cli/aiquis.mjs"
+  },
   "private": true,
   "type": "module",
   "workspaces": [

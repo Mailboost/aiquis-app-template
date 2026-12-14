@@ -1,14 +1,29 @@
 # 最初に読む
 
-## 販売管理ERPを起動する
+## プロジェクトを作成する
 
-標準のログインには [AIQUIS IdP](./guide/auth.md) を使います。Node.js 24、npm、Docker Composeを用意し、リポジトリのルートで設定ファイルを作成します。
+Node.js 24、npm、Docker Composeを用意します。初回にCLIをインストールし、プロジェクトを置きたいディレクトリで実行します。
 
 ```sh
-cp .env.example .env
+npm install --global https://codeload.github.com/Mailboost/aiquis-app-template/tar.gz/refs/heads/main
+aiquis init
+cd my-app
 ```
 
-AIQUIS IdPにアプリを登録し、リダイレクト先に `http://127.0.0.1:5173/api/auth/callback` を指定します。`.env` に `OIDC_ISSUER`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET` と、32文字以上のランダムな `SESSION_SECRET` を設定してから起動します。
+`aiquis init` は次の2つの機能を1つのプロジェクトに生成します。両方でAIQUIS IdP、組織、プロジェクト、PostgreSQLを共有します。
+
+| 機能 | 内容 |
+| --- | --- |
+| `user-management` | ログイン、組織・ユーザー・プロジェクト管理、権限、監査ログ |
+| `sales-erp` | 取引先と商品マスター、受注の作成・編集・確定、操作履歴 |
+
+生成先は既定で `my-app/` です。`aiquis init customer-portal` のように名前を指定できます。同名のファイルやディレクトリがある場合は処理を中止します。
+
+## AIQUIS IdPで起動する
+
+CLIは `.env` を作成して `SESSION_SECRET` を自動生成します。リポジトリを直接クローンした場合は `cp .env.example .env` を実行し、32文字以上のランダムな `SESSION_SECRET` を設定します。
+
+AIQUIS IdPにアプリを登録し、リダイレクト先に `http://127.0.0.1:5173/api/auth/callback` を指定します。`.env` に `OIDC_ISSUER`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET` を設定してから起動します。
 
 ```sh
 npm ci

@@ -2,11 +2,11 @@
 
 AIQUISアプリはOpenID Connectのクライアントです。認証を担当する既存リポジトリは [Mailboost/aiquis-idp](https://github.com/Mailboost/aiquis-idp#readme) です。
 
-## テンプレート共通の認証
+## 共通の認証
 
 販売管理ERPにはAIQUIS IdPのログイン、コールバック、セッション管理、ログアウトが組み込まれています。通常は `npm run dev` で起動します。[初回設定と起動手順](../getting-started.md)を参照してください。
 
-開発予定の `aiquis init` では、`user-management` と `sales-erp` のどちらを選んでも、この認証機能を標準で組み込みます。接続先と認証情報は生成したアプリの環境ごとに設定します。
+`aiquis init` で生成される `user-management` と `sales-erp` は、同じAIQUIS IdPのログインとセッションを使います。接続先と認証情報は生成したアプリの環境ごとに設定します。
 
 ## 接続を準備する
 
